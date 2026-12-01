@@ -131,6 +131,42 @@ export class CaixinhaService {
       );
   }
 
+  /**
+   * Objetivo da caixinha: o prazo só faz sentido com um valor, e um prazo
+   * novo (ou alterado) precisa ser no futuro. Remover o valor remove o prazo.
+   */
+  private objetivo(
+    dto: { valorMeta?: number | null; dataAlvo?: string | null },
+    atual?: { valorMeta: Decimal | null; dataAlvo: Date | null },
+  ): { valorMeta?: number | null; dataAlvo?: Date | null } {
+    const resultado: { valorMeta?: number | null; dataAlvo?: Date | null } = {};
+    if (dto.valorMeta !== undefined) resultado.valorMeta = dto.valorMeta;
+    if (dto.dataAlvo === null) resultado.dataAlvo = null;
+    else if (dto.dataAlvo !== undefined) {
+      const alvo = dto.dataAlvo.slice(0, 10);
+      const mudou = !atual?.dataAlvo || dia(atual.dataAlvo) !== alvo;
+      if (mudou && alvo <= hojeNoBrasil()) {
+        throw new BadRequestException(
+          'O prazo do objetivo precisa ser uma data futura.',
+        );
+      }
+      resultado.dataAlvo = inicioDoDia(alvo, 'dataAlvo');
+    }
+    const valorFinal =
+      resultado.valorMeta !== undefined
+        ? resultado.valorMeta
+        : (atual?.valorMeta ?? null);
+    if (valorFinal === null) {
+      if (resultado.dataAlvo) {
+        throw new BadRequestException(
+          'Informe quanto quer juntar para definir um prazo.',
+        );
+      }
+      if (atual?.dataAlvo) resultado.dataAlvo = null;
+    }
+    return resultado;
+  }
+
   private montar(c: CaixinhaCompleta, detalhes: boolean) {
     const hoje = hojeNoBrasil();
     const { taxas, movimentos } = paraCalculo(c);
@@ -141,6 +177,8 @@ export class CaixinhaService {
       instituicao: c.instituicao,
       isentaIR: c.isentaIR,
       criadaEm: c.criadaEm,
+      valorMeta: c.valorMeta === null ? null : Number(c.valorMeta),
+      dataAlvo: c.dataAlvo ? dia(c.dataAlvo) : null,
       ...resumo,
     };
     if (!detalhes) return base;
@@ -173,6 +211,7 @@ export class CaixinhaService {
 
   async criar(dto: CriarCaixinhaDto, usuarioId: number) {
     const data = this.diaValido(dto.dataInicial, 'dataInicial');
+    const objetivo = this.objetivo(dto);
     const criada = await this.prisma.$transaction(async (tx) => {
       if (dto.contaOrigemId !== undefined) {
         await this.movimentarConta(
@@ -187,6 +226,7 @@ export class CaixinhaService {
           nome: dto.nome.trim(),
           instituicao: dto.instituicao?.trim() || null,
           isentaIR: dto.isentaIR ?? false,
+          ...objetivo,
           usuarioId,
           taxas: {
             create: {
@@ -210,7 +250,7 @@ export class CaixinhaService {
   }
 
   async atualizar(id: number, dto: AtualizarCaixinhaDto, usuarioId: number) {
-    await this.buscar(id, usuarioId);
+    const atual = await this.buscar(id, usuarioId);
     await this.prisma.caixinha.update({
       where: { id },
       data: {
@@ -220,6 +260,7 @@ export class CaixinhaService {
             ? undefined
             : dto.instituicao.trim() || null,
         isentaIR: dto.isentaIR,
+        ...this.objetivo(dto, atual),
       },
     });
     return this.detalhar(id, usuarioId);

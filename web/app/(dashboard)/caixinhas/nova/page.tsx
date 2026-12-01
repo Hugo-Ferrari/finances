@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Info } from "lucide-react";
+import { ArrowLeft, Flag, Info } from "lucide-react";
 
 import CampoTaxa from "@/app/components/caixinha/CampoTaxa";
 import { criarCaixinha } from "@/app/services/caixinha.service";
@@ -12,6 +12,13 @@ import { formatarMoeda, paraDiaISO } from "@/app/lib/formatters";
 import { lerValor } from "@/app/lib/financas";
 import { Conta } from "@/app/types/conta";
 import { PeriodoTaxa } from "@/app/types/caixinha";
+
+/** O prazo do objetivo precisa ser no futuro. */
+function amanhaISO(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return paraDiaISO(d);
+}
 
 function Formulario() {
   const router = useRouter();
@@ -27,6 +34,10 @@ function Formulario() {
   const [isenta, setIsenta] = useState(false);
   const [contaOrigem, setContaOrigem] = useState(contaParam ?? "");
   const [contas, setContas] = useState<Conta[]>([]);
+  const [comObjetivo, setComObjetivo] = useState(false);
+  const [valorMeta, setValorMeta] = useState("");
+  const [dataAlvo, setDataAlvo] = useState("");
+  const [amanha] = useState(amanhaISO);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
 
@@ -52,6 +63,8 @@ function Formulario() {
     if (!nome.trim()) return setErro("Dê um nome para a caixinha.");
     if (!Number.isFinite(valorNum) || valorNum <= 0) return setErro("Informe quanto você tem aplicado.");
     if (!Number.isFinite(taxaNum) || taxaNum < 0) return setErro("Informe quanto a aplicação rende.");
+    const metaNum = lerValor(valorMeta);
+    if (comObjetivo && (!Number.isFinite(metaNum) || metaNum <= 0)) return setErro("Informe quanto você quer juntar.");
 
     setSalvando(true);
     try {
@@ -64,6 +77,7 @@ function Formulario() {
         valorInicial: Math.round(valorNum * 100) / 100,
         dataInicial: data,
         contaOrigemId: contaOrigem ? Number(contaOrigem) : undefined,
+        ...(comObjetivo && { valorMeta: Math.round(metaNum * 100) / 100, dataAlvo: dataAlvo || null }),
       });
       router.replace(`/caixinhas/${criada.id}`);
     } catch (error) {
@@ -137,6 +151,33 @@ function Formulario() {
             <p className="mt-1.5 text-xs text-muted">
               Se escolher uma conta, o valor sai do saldo dela sem contar como despesa.
             </p>
+          </div>
+
+          <div className="rounded-2xl border border-border p-4">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input type="checkbox" className="mt-0.5" checked={comObjetivo} onChange={(e) => setComObjetivo(e.target.checked)} />
+              <span>
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                  <Flag size={14} className="text-accent" /> Tenho um objetivo para esse dinheiro
+                </span>
+                <span className="text-xs text-muted">Ex.: viagem, carro, reserva de emergência. Mostramos o progresso e quanto guardar por mês.</span>
+              </span>
+            </label>
+            {comObjetivo && (
+              <div className="mt-4 grid gap-4 animate-fade-in sm:grid-cols-2">
+                <div>
+                  <label htmlFor="valorMeta" className="form-label">Quanto quer juntar</label>
+                  <div className="form-input-group">
+                    <span className="text-sm font-bold text-muted">R$</span>
+                    <input id="valorMeta" inputMode="decimal" className="form-input-control" placeholder="0,00" value={valorMeta} onChange={(e) => setValorMeta(e.target.value)} />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="dataAlvo" className="form-label">Até quando (opcional)</label>
+                  <input id="dataAlvo" type="date" className="form-input" value={dataAlvo} min={amanha} onChange={(e) => setDataAlvo(e.target.value)} />
+                </div>
+              </div>
+            )}
           </div>
 
           <label className="flex cursor-pointer items-start gap-3 rounded-2xl bg-surface-hover p-4">

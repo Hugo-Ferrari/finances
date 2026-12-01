@@ -24,6 +24,7 @@ model Usuario  {
   orcamento   Orcamento[]
   caixinhas   Caixinha[]
   recorrentes Recorrente[]
+  conquistas  Conquista[]
 
   // Planejamento: % da renda que a pessoa quer guardar (usado no "pode gastar hoje")
   metaEconomia Decimal @default(20)
@@ -101,6 +102,9 @@ model Caixinha {
   instituicao String?
   isentaIR    Boolean  @default(false)
   criadaEm    DateTime @default(now())
+  // Objetivo (opcional): quanto a pessoa quer juntar e até quando.
+  valorMeta   Decimal?
+  dataAlvo    DateTime? // dia (meia-noite UTC)
   usuarioId   Int
   usuario     Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
   taxas       TaxaCaixinha[]
@@ -188,4 +192,20 @@ model OcorrenciaRecorrente {
   transacao    Transacao? @relation(fields: [transacaoId], references: [id], onDelete: Cascade)
 
   @@unique([recorrenteId, competencia])
+}
+
+
+// ── Metas: conquistas desbloqueadas (a regra de cada uma fica em src/metas) ──
+
+// Uma vez desbloqueada, a conquista fica (mesmo que o saldo caia depois).
+model Conquista {
+  id             Int      @id @default(autoincrement())
+  codigo         String
+  desbloqueadaEm DateTime @default(now())
+  // false = ainda não foi mostrada para a pessoa ("nova conquista!")
+  vista          Boolean  @default(false)
+  usuarioId      Int
+  usuario        Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, codigo])
 }

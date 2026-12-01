@@ -6,6 +6,10 @@ export interface ResumoCaixinha {
   nome: string;
   instituicao: string | null;
   isentaIR: boolean;
+  /** Objetivo: quanto quer juntar (null = sem objetivo) */
+  valorMeta: number | null;
+  /** Objetivo: até quando (AAAA-MM-DD; null = sem prazo) */
+  dataAlvo: string | null;
   saldo: number;
   liquido: number;
   imposto: number;
@@ -48,4 +52,6 @@ export interface NovaCaixinha {
   valorInicial: number;
   dataInicial?: string;
   contaOrigemId?: number;
+  valorMeta?: number | null;
+  dataAlvo?: string | null;
 }

@@ -6,7 +6,8 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Pencil, Percent, RefreshCw, Trash2 } from "lucide-react";
 
 import Modal from "@/app/components/caixinha/Modal";
-import { ModalEditar, ModalMovimento, ModalTaxa } from "@/app/components/caixinha/Modais";
+import { ModalEditar, ModalMovimento, ModalObjetivo, ModalTaxa } from "@/app/components/caixinha/Modais";
+import ObjetivoCaixinha from "@/app/components/caixinha/ObjetivoCaixinha";
 import PrevisaoCaixinha from "@/app/components/caixinha/PrevisaoCaixinha";
 import ExtratoCaixinha from "@/app/components/caixinha/ExtratoCaixinha";
 import SkeletonCard from "@/app/components/ui/Skeleton";
@@ -20,6 +21,7 @@ type Acao =
   | { tipo: "movimento"; movimento: TipoMovimentoCaixinha }
   | { tipo: "taxa" }
   | { tipo: "editar" }
+  | { tipo: "objetivo" }
   | { tipo: "excluir" }
   | { tipo: "desfazer"; movimento: MovimentoCaixinha };
 
@@ -156,6 +158,8 @@ function Page() {
         </div>
       </section>
 
+      <ObjetivoCaixinha caixinha={caixinha} hoje={hoje} onEditar={() => setAcao({ tipo: "objetivo" })} />
+
       <PrevisaoCaixinha caixinhaId={caixinha.id} isenta={caixinha.isentaIR} versao={versao} />
 
       <ExtratoCaixinha caixinha={caixinha} hoje={hoje} onRemover={(m) => setAcao({ tipo: "desfazer", movimento: m })} />
@@ -168,6 +172,7 @@ function Page() {
       {acao?.tipo === "movimento" && <ModalMovimento caixinha={caixinha} tipo={acao.movimento} onFechar={fechar} onSalvo={salvo} />}
       {acao?.tipo === "taxa" && <ModalTaxa caixinha={caixinha} onFechar={fechar} onSalvo={salvo} />}
       {acao?.tipo === "editar" && <ModalEditar caixinha={caixinha} onFechar={fechar} onSalvo={salvo} />}
+      {acao?.tipo === "objetivo" && <ModalObjetivo caixinha={caixinha} onFechar={fechar} onSalvo={salvo} />}
       {(acao?.tipo === "excluir" || acao?.tipo === "desfazer") && (
         <Modal
           titulo={acao.tipo === "excluir" ? "Excluir caixinha" : "Desfazer movimento"}

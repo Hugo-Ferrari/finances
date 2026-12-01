@@ -11,6 +11,7 @@ import {
   PiggyBank,
   Settings,
   Tags,
+  Trophy,
   X,
 } from "lucide-react";
 
@@ -35,6 +36,7 @@ const NAV_ITEMS: NavItemDef[] = [
   { id: "planejamento", label: "Planejar",  icon: CalendarClock, href: "/planejamento" },
   { id: "contas",     label: "Contas",       icon: Landmark,      href: "/contas" },
   { id: "caixinhas",  label: "Caixinhas",    icon: PiggyBank,     href: "/caixinhas" },
+  { id: "metas",      label: "Metas",        icon: Trophy,        href: "/metas" },
   { id: "transacoes", label: "Transações",   icon: ArrowLeftRight, href: "/transacoes" },
   { id: "categorias", label: "Categorias",   icon: Tags,          href: "/categorias" },
   { id: "ia",         label: "IA",           icon: Bot,           href: "/ia" },
