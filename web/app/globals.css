@@ -423,6 +423,11 @@ button {
   flex: 0 0 6rem;
 }
 
+@media (max-width: 639px) {
+  .form-input-group--inline { width: 100%; }
+  .form-input-group--inline > .form-input-control { flex: 1 1 auto; }
+}
+
 .form-input-group--amount {
   height: 3.75rem;
 }
@@ -453,6 +458,49 @@ button {
 
 .form-input::placeholder {
   color: var(--muted-light);
+}
+
+/* Select e data com o mesmo visual dos outros campos em todo navegador
+   (o iPhone desenha esses dois do jeito dele, com outra altura e alinhamento). */
+.form-select,
+.form-input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  min-width: 0;
+  text-align: left;
+}
+
+.form-select {
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235c6b74' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  text-overflow: ellipsis;
+}
+
+.form-input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+/* Campo só de leitura (ex.: saldo da conta): mesmo cinza em todo navegador;
+   o iPhone deixava o texto quase transparente. */
+.form-input:disabled,
+.form-select:disabled {
+  background-color: var(--surface-dim);
+  color: var(--muted);
+  -webkit-text-fill-color: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* No celular a fonte dos campos fica em 16px: abaixo disso o iPhone dá zoom
+   ao tocar no campo e a tela fica deslizando. */
+@media (max-width: 640px) {
+  .form-input,
+  .form-select,
+  .form-input-control {
+    font-size: 1rem;
+  }
 }
 
 .form-input:focus,
@@ -560,7 +608,9 @@ input[type="checkbox"] {
   padding-bottom: 1.5rem;
 }
 
-@media (min-width: 640px) {
+/* Título e botões lado a lado só quando há espaço (desktop). No celular e no
+   tablet os botões ficam numa linha abaixo do título. */
+@media (min-width: 1024px) {
   .page-header {
     flex-direction: row;
     align-items: flex-end;
@@ -594,6 +644,18 @@ input[type="checkbox"] {
   font-size: 0.875rem;
   color: var(--muted);
   line-height: 1.6;
+}
+
+/* Valor em dinheiro que diminui a fonte para caber no cartão, em vez de
+   ser cortado com "...". O elemento pai precisa ter .caixa-valor. */
+.caixa-valor {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.valor-ajustavel {
+  white-space: nowrap;
+  font-size: clamp(0.8125rem, 12.5cqi, var(--valor-max, 1.5rem));
 }
 
 /* Container padrão das páginas */
@@ -674,16 +736,25 @@ input[type="checkbox"] {
 
   .site-nav-list::-webkit-scrollbar { display: none; }
 
+  /* Os itens dividem a largura da barra: nenhum fica cortado em telas estreitas. */
   .site-nav-list li {
-    flex: 0 0 2.75rem;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
   }
 
   .site-nav-list a,
   .site-nav-list button {
-    width: 2.75rem;
+    width: 100%;
+    max-width: 3rem;
     min-height: 2.75rem;
     justify-content: center;
     padding: 0.5rem 0.25rem;
+  }
+
+  .site-nav-list li.so-desktop {
+    display: none;
   }
 
   .site-nav-list a span,
@@ -695,11 +766,33 @@ input[type="checkbox"] {
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 
+  /* Botões do topo dividem a linha; a ação principal (última) ocupa a linha toda. */
   .page-header-actions { width: 100%; }
-  .page-header-actions > * { flex: 1 1 100%; }
-  .page-header-actions > .btn,
-  .page-header-actions > a,
-  .page-header-actions > button { width: 100%; }
+  .page-header-actions > * { flex: 1 1 auto; }
+  .page-header-actions > :last-child { flex-basis: 100%; }
+}
+
+/* Menu "Mais" da barra inferior (celular) */
+.menu-mais-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+}
+
+.menu-mais {
+  position: absolute;
+  right: 0.5rem;
+  bottom: calc(64px + env(safe-area-inset-bottom) + 0.5rem);
+  width: min(16rem, calc(100vw - 1rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  animation: modal-sheet-in 0.15s ease both;
 }
 
 /* ============================================================
@@ -723,6 +816,10 @@ input[type="checkbox"] {
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
+  /* O fundo não rola nem "estica": só o conteúdo do modal rola. */
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -736,8 +833,10 @@ input[type="checkbox"] {
   width: 100%;
   max-width: 480px;
   max-height: calc(100svh - 2rem);
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  touch-action: pan-y;
   background: var(--surface);
   border-radius: var(--radius-2xl);
   box-shadow: var(--shadow-lg);
@@ -745,11 +844,24 @@ input[type="checkbox"] {
   animation: scale-in 0.2s ease;
 }
 
-.modal-actions {
+.modal-actions,
+.form-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.75rem;
+}
+
+/* Rodapé dos formulários de página inteira (mesmo padrão dos modais). */
+.form-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
+}
+
+/* Telas de formulário: mesma margem e alinhamento das outras telas. */
+.form-page {
+  width: 100%;
+  max-width: 48rem;
 }
 
 @media (max-width: 640px) {
@@ -761,29 +873,36 @@ input[type="checkbox"] {
   .modal-content {
     width: 100%;
     max-width: none;
+    /* svh não muda quando a barra do navegador aparece ou some (dvh muda e o
+       modal ficava encolhendo e crescendo durante a rolagem). */
     max-height: calc(100svh - env(safe-area-inset-top) - 0.5rem);
-    max-height: calc(100dvh - env(safe-area-inset-top) - 0.5rem);
     padding: 1.25rem 1rem calc(1rem + env(safe-area-inset-bottom));
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     -webkit-overflow-scrolling: touch;
     animation: modal-sheet-in 0.2s ease both;
   }
 
-  .modal-actions {
+  .modal-actions,
+  .form-actions {
     flex-direction: column;
+    align-items: stretch;
   }
 
-  .modal-actions > button {
+  .modal-actions > button,
+  .form-actions > button {
     width: 100%;
     min-height: 2.75rem;
   }
 
+  /* O rodapé cobre também o respiro inferior do modal; sem isso o conteúdo
+     rolado aparecia embaixo dos botões. */
   .modal-content .modal-actions {
     position: sticky;
-    bottom: 0;
+    bottom: calc(-1rem - env(safe-area-inset-bottom));
     z-index: 1;
     margin-inline: -1rem;
-    padding: 0.75rem 1rem;
+    margin-bottom: calc(-1rem - env(safe-area-inset-bottom));
+    padding: 0.75rem 1rem calc(0.75rem + 1rem + env(safe-area-inset-bottom));
     border-top: 1px solid var(--border);
     background: var(--surface);
   }
@@ -792,4 +911,46 @@ input[type="checkbox"] {
 @keyframes modal-sheet-in {
   from { opacity: 0; transform: translateY(1rem); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Termos de Uso e Política de Privacidade */
+.legal h1 {
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--primary);
+}
+.legal h2 {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.legal p,
+.legal li {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.legal p + p {
+  margin-top: 0.75rem;
+}
+.legal ul {
+  margin-top: 0.5rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+.legal li + li {
+  margin-top: 0.375rem;
+}
+.legal strong {
+  color: var(--foreground);
+}
+.legal a {
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
