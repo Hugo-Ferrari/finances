@@ -238,7 +238,7 @@ function amanha(): string {
 }
 
 export function ModalObjetivo({ caixinha, onFechar, onSalvo }: Omit<ModalMovimentoProps, "tipo">) {
-  const temObjetivo = caixinha.valorMeta !== null;
+  const temObjetivo = caixinha.valorMeta != null;
   const [valor, setValor] = useState(temObjetivo ? String(caixinha.valorMeta).replace(".", ",") : "");
   const [prazo, setPrazo] = useState(caixinha.dataAlvo ?? "");
   const [salvando, setSalvando] = useState(false);

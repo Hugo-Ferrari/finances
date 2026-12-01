@@ -55,7 +55,7 @@ export default function CardCaixinha({ caixinha }: { caixinha: ResumoCaixinha })
         <span className="num text-xs text-muted">rende {formatarMoeda(caixinha.rendimentoDia)}/dia</span>
       </div>
 
-      {caixinha.valorMeta !== null && <ProgressoObjetivo saldo={caixinha.saldo} meta={caixinha.valorMeta} />}
+      {caixinha.valorMeta != null && <ProgressoObjetivo saldo={caixinha.saldo} meta={caixinha.valorMeta} />}
     </Link>
   );
 }

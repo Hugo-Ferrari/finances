@@ -10,7 +10,7 @@ interface ObjetivoCaixinhaProps {
 
 /** Objetivo da caixinha: progresso e quanto guardar por mês até o prazo. */
 export default function ObjetivoCaixinha({ caixinha, hoje, onEditar }: ObjetivoCaixinhaProps) {
-  if (caixinha.valorMeta === null) {
+  if (caixinha.valorMeta == null) {
     return (
       <section className="flex flex-col items-start gap-4 rounded-2xl border-2 border-dashed border-border bg-surface/60 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div className="flex items-start gap-3">
