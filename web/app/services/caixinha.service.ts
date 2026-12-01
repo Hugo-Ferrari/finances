@@ -22,7 +22,13 @@ export async function criarCaixinha(dados: NovaCaixinha): Promise<Caixinha> {
 
 export async function atualizarCaixinha(
   id: number,
-  dados: { nome?: string; instituicao?: string; isentaIR?: boolean },
+  dados: {
+    nome?: string;
+    instituicao?: string;
+    isentaIR?: boolean;
+    valorMeta?: number | null;
+    dataAlvo?: string | null;
+  },
 ): Promise<Caixinha> {
   return (await api.patch(`/caixinha/${id}`, dados)).data;
 }

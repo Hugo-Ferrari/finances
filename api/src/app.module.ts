@@ -13,6 +13,7 @@ import { OrcamentoModule } from './orcamento/orcamento.module';
 import { IaModule } from './IA/ia.module';
 import { CaixinhaModule } from './caixinha/caixinha.module';
 import { PlanejamentoModule } from './planejamento/planejamento.module';
+import { MetasModule } from './metas/metas.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
@@ -33,6 +34,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
     IaModule,
     CaixinhaModule,
     PlanejamentoModule,
+    MetasModule,
   ],
   controllers: [AppController],
   providers: [

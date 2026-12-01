@@ -11,6 +11,7 @@ import {
   Max,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 
@@ -61,6 +62,20 @@ export class CriarCaixinhaDto {
   @IsOptional()
   @IsInt()
   contaOrigemId?: number;
+
+  /** Objetivo: quanto quer juntar (null remove o objetivo). */
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  @Max(1_000_000_000)
+  valorMeta?: number | null;
+
+  /** Objetivo: até quando (AAAA-MM-DD; null = sem prazo). */
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsDateString()
+  dataAlvo?: string | null;
 }
 
 export class AtualizarCaixinhaDto {
@@ -78,6 +93,20 @@ export class AtualizarCaixinhaDto {
   @IsOptional()
   @IsBoolean()
   isentaIR?: boolean;
+
+  /** Objetivo: quanto quer juntar (null remove o objetivo). */
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
+  @Max(1_000_000_000)
+  valorMeta?: number | null;
+
+  /** Objetivo: até quando (AAAA-MM-DD; null = sem prazo). */
+  @IsOptional()
+  @ValidateIf((_, v) => v !== null)
+  @IsDateString()
+  dataAlvo?: string | null;
 }
 
 export class NovaTaxaDto {

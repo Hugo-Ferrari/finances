@@ -8,5 +8,6 @@ import { CaixinhaService } from './caixinha.service';
   imports: [PrismaModule, ContaModule],
   controllers: [CaixinhaController],
   providers: [CaixinhaService],
+  exports: [CaixinhaService],
 })
 export class CaixinhaModule {}

@@ -196,3 +196,94 @@ export function ModalEditar({ caixinha, onFechar, onSalvo }: Omit<ModalMovimento
     </Modal>
   );
 }
+
+/** Dia seguinte a hoje (AAAA-MM-DD): o prazo do objetivo precisa ser no futuro. */
+function amanha(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return paraDiaISO(d);
+}
+
+export function ModalObjetivo({ caixinha, onFechar, onSalvo }: Omit<ModalMovimentoProps, "tipo">) {
+  const temObjetivo = caixinha.valorMeta != null;
+  const [valor, setValor] = useState(temObjetivo ? String(caixinha.valorMeta).replace(".", ",") : "");
+  const [prazo, setPrazo] = useState(caixinha.dataAlvo ?? "");
+  const [salvando, setSalvando] = useState(false);
+  const [erro, setErro] = useState("");
+
+  const valorNum = lerValor(valor);
+  const falta = Number.isFinite(valorNum) ? Math.max(0, valorNum - caixinha.saldo) : 0;
+  const hoje = paraDiaISO(new Date());
+  const meses = prazo
+    ? Math.max(1, Math.ceil((Date.parse(`${prazo}T12:00:00`) - Date.parse(`${hoje}T12:00:00`)) / (30.44 * 86_400_000)))
+    : null;
+
+  async function enviar(dados: { valorMeta: number | null; dataAlvo: string | null }) {
+    setSalvando(true);
+    setErro("");
+    try {
+      onSalvo(await atualizarCaixinha(caixinha.id, dados));
+    } catch (error) {
+      setErro(mensagemDeErro(error, "Não foi possível salvar o objetivo."));
+      setSalvando(false);
+    }
+  }
+
+  function salvar(e: React.FormEvent) {
+    e.preventDefault();
+    if (!Number.isFinite(valorNum) || valorNum <= 0) return setErro("Informe quanto você quer juntar.");
+    enviar({ valorMeta: Math.round(valorNum * 100) / 100, dataAlvo: prazo || null });
+  }
+
+  return (
+    <Modal
+      titulo={temObjetivo ? "Editar objetivo" : "Definir objetivo"}
+      descricao="Quanto você quer juntar nesta caixinha e até quando. A gente calcula quanto guardar por mês."
+      onFechar={onFechar}
+      bloqueado={salvando}
+    >
+      <form onSubmit={salvar} className="flex flex-col gap-4">
+        <CampoDinheiro id="objetivo-valor" rotulo="Quanto quer juntar" valor={valor} onValor={setValor} autoFocus />
+        <div>
+          <label htmlFor="objetivo-prazo" className="form-label">Até quando (opcional)</label>
+          <input
+            id="objetivo-prazo"
+            type="date"
+            className="form-input"
+            value={prazo}
+            min={prazo && prazo < amanha() ? prazo : amanha()}
+            onChange={(e) => setPrazo(e.target.value)}
+          />
+        </div>
+        {Number.isFinite(valorNum) && valorNum > 0 && (
+          <p className="num rounded-xl bg-accent-light px-4 py-3 text-sm text-accent">
+            {falta === 0
+              ? "Você já tem esse valor guardado. Objetivo concluído! 🎉"
+              : meses
+                ? <>Faltam <strong>{formatarMoeda(falta)}</strong>: guarde cerca de <strong>{formatarMoeda(falta / meses)}</strong> por mês.</>
+                : <>Faltam <strong>{formatarMoeda(falta)}</strong>. Com um prazo, mostramos quanto guardar por mês.</>}
+          </p>
+        )}
+        <CaixaErro texto={erro} />
+        <div className="modal-actions mt-2">
+          {temObjetivo && (
+            <button
+              type="button"
+              className="btn btn-ghost h-10 text-expense sm:mr-auto"
+              disabled={salvando}
+              onClick={() => enviar({ valorMeta: null, dataAlvo: null })}
+            >
+              Remover objetivo
+            </button>
+          )}
+          <button type="button" className="btn btn-ghost h-10" onClick={onFechar} disabled={salvando}>
+            Cancelar
+          </button>
+          <button type="submit" className="btn btn-primary h-10" disabled={salvando}>
+            {salvando ? "Salvando..." : "Salvar objetivo"}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

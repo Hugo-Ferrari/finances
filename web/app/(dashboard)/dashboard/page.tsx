@@ -18,6 +18,10 @@ import ProximosDias from "@/app/components/dashboard/ProximosDias";
 import ContasAPagar from "@/app/components/dashboard/ContasAPagar";
 import { obterGastarHoje } from "@/app/services/planejamento.service";
 import { GastarHoje } from "@/app/types/planejamento";
+import AvisosMetas from "@/app/components/metas/AvisosMetas";
+import CardResumoMetas from "@/app/components/metas/CardResumoMetas";
+import { obterMetas } from "@/app/services/metas.service";
+import { ResumoMetas } from "@/app/types/metas";
 
 import { useAuthStore } from "@/app/store/auth.store";
 import { listarTodasTransacoes } from "@/app/services/transacao.service";
@@ -61,6 +65,7 @@ function Page() {
   const [orcamentos, setOrcamentos] = useState<Orcamento[] | undefined>();
   const [caixinhas, setCaixinhas] = useState<ResumoCaixinha[] | undefined>();
   const [gastarHoje, setGastarHoje] = useState<Talvez<GastarHoje>>();
+  const [metas, setMetas] = useState<Talvez<ResumoMetas>>();
   const [erro, setErro] = useState(false);
 
   const carregar = useCallback(() => {
@@ -75,6 +80,9 @@ function Page() {
     obterGastarHoje()
       .then(setGastarHoje)
       .catch(() => setGastarHoje(null));
+    obterMetas()
+      .then(setMetas)
+      .catch(() => setMetas(null));
   }, []);
 
   useEffect(() => {
@@ -164,6 +172,8 @@ function Page() {
             <SkeletonCard altura={260} />
           )}
 
+          {metas && <AvisosMetas alertas={metas.alertas} limite={3} />}
+
           {gastarHoje !== null &&
             (gastarHoje ? (
               <ProximosDias dias={gastarHoje.proximosDias} />
@@ -209,6 +219,9 @@ function Page() {
               )}
             </>
           )}
+
+          {metas !== null &&
+            (metas ? <CardResumoMetas metas={metas} /> : <SkeletonCard altura={220} />)}
 
           {orcamento ? (
             <CardOrcamento
