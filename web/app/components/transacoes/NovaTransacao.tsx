@@ -41,7 +41,6 @@ const TIPO_CONFIG: Record<TipoTransacao, { label: string; active: string; idle: 
 function NovaTransacao() {
   const router = useRouter();
 
-  
   const [valor, setValor] = useState("");
   const [descricao, setDescricao] = useState("");
   const [tipoTransacao, setTipoTransacao] = useState<TipoTransacao>("ENTRADA");
@@ -49,11 +48,9 @@ function NovaTransacao() {
   const [contaId, setContaId] = useState<number | null>(null);
   const [data, setData] = useState("");
 
-  
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [contas, setContas] = useState<Conta[]>([]);
 
- 
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState("");
   const [aviso, setAviso] = useState("");
@@ -115,7 +112,6 @@ function NovaTransacao() {
     <div className="page-container animate-fade-in">
       <div className="form-page">
 
-       
         <div className="mb-8">
           <button
             type="button"
@@ -139,10 +135,8 @@ function NovaTransacao() {
           </Link>
         </div>
 
-        
         <div className="card overflow-hidden">
 
-        
           <div className="border-b border-border bg-surface-dim/30 p-6 sm:p-8">
             <div className="flex items-center gap-3 mb-3">
               <CircleDollarSign size={18} className="text-accent" />
@@ -173,9 +167,8 @@ function NovaTransacao() {
             </div>
           </div>
 
-         
           <form onSubmit={handleSubmit}>
-            
+
             <div className="border-b border-border p-6 sm:p-8">
               <p className="mb-3 text-sm font-bold text-primary">
                 Tipo de transação
@@ -200,10 +193,8 @@ function NovaTransacao() {
               </div>
             </div>
 
-           
             <div className="space-y-5 p-6 sm:p-8">
 
-              
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="descricao" className="form-label">
                   Descrição
@@ -219,7 +210,6 @@ function NovaTransacao() {
                 />
               </div>
 
-              
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="categoria" className="form-label">
@@ -283,7 +273,6 @@ function NovaTransacao() {
                 />
               </div>
 
-              
               {erro && (
                 <div
                   role="alert"
@@ -302,7 +291,6 @@ function NovaTransacao() {
                 </div>
               )}
 
-              
               <div className="form-actions">
                 <Button
                   type="button"

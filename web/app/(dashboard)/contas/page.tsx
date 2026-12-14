@@ -12,7 +12,7 @@ function Page() {
 
   return (
     <div className="page-container animate-fade-in">
-     
+
       <PageHeader
         eyebrow="Patrimônio"
         title="Minhas contas"
@@ -34,12 +34,10 @@ function Page() {
         }
       />
 
-      
       {mostrarFormulario && (
         <NovaConta onClose={() => setMostrarFormulario(false)} />
       )}
 
-    
       <ListaContas />
     </div>
   );

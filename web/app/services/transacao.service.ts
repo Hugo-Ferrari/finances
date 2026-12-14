@@ -18,7 +18,7 @@ export async function ListarDespesasCategoria(periodo?: {
   return response.data;
 }
 
-export async function listarPorPeriodo(inicio: string, fim: string) {
+export async function listarPorPeriodo(inicio: string, fim: string): Promise<Transacao[]> {
   const response = await api.get("/transacao/periodo", {
     params: { inicio, fim },
   });

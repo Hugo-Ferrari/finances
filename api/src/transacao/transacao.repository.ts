@@ -50,15 +50,11 @@ export class TransacaoRepository {
   }
 
   async listar(usuarioId: number) {
-    const dados = await this.prisma.transacao.findMany({
+    return this.prisma.transacao.findMany({
       where: { conta: { usuarioId } },
-      include: {
-        categoria: true,
-        conta: true,
-      },
+      include: { categoria: true, conta: true },
+      orderBy: [{ data: 'desc' }, { id: 'desc' }],
     });
-
-    return dados;
   }
   async listarCategoria(categoriaId: number, usuarioId: number) {
     return this.prisma.transacao.findMany({
@@ -72,9 +68,12 @@ export class TransacaoRepository {
     });
   }
 
+  /** Mesmo formato da listagem completa, só que limitado ao intervalo. */
   async listarPorPeriodo(usuarioId: number, inicio: Date, fim: Date) {
     return this.prisma.transacao.findMany({
       where: { conta: { usuarioId }, data: { gte: inicio, lte: fim } },
+      include: { categoria: true, conta: true },
+      orderBy: [{ data: 'desc' }, { id: 'desc' }],
     });
   }
   async obterResumo(usuarioId: number, inicio: Date, fim: Date) {
