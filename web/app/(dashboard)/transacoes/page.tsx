@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowDownRight, ArrowUpRight, PiggyBank, Plus } from "lucide-react";
 
 import PageHeader from "@/app/components/ui/PageHeader";
-import BuscarTransacao, { FiltrosTransacao } from "@/app/components/transacoes/BuscarTransacao";
+import BuscarTransacao, { FiltrosTransacao, TipoFiltro } from "@/app/components/transacoes/BuscarTransacao";
 import ListaTransacao from "@/app/components/transacoes/ListaTransacao";
 import ExportarPlanilha from "@/app/components/transacoes/ExportarPlanilha";
 import { listarTodasTransacoes } from "@/app/services/transacao.service";
@@ -15,6 +16,7 @@ import { Transacao } from "@/app/types/transacao";
 
 const FILTROS_INICIAIS: FiltrosTransacao = {
   busca: "",
+  tipo: "",
   periodo: "mes",
   conta: null,
   categoria: null,
@@ -61,10 +63,20 @@ function Metrica({
   );
 }
 
-function Page() {
+function lerTipo(valor: string | null): TipoFiltro {
+  return valor === "ENTRADA" || valor === "SAIDA" ? valor : "";
+}
+
+function Transacoes() {
+  const params = useSearchParams();
   const [transacoes, setTransacoes] = useState<Transacao[] | null>(null);
   const [erro, setErro] = useState(false);
-  const [filtros, setFiltros] = useState<FiltrosTransacao>(FILTROS_INICIAIS);
+  // Vindo de uma transação do dashboard (?tipo=ENTRADA|SAIDA): abre só aquele tipo,
+  // em todo o período, para a transação clicada aparecer mesmo se for de outro mês.
+  const [filtros, setFiltros] = useState<FiltrosTransacao>(() => {
+    const tipo = lerTipo(params.get("tipo"));
+    return tipo ? { ...FILTROS_INICIAIS, tipo, periodo: "" } : FILTROS_INICIAIS;
+  });
 
   useEffect(() => {
     listarTodasTransacoes()
@@ -148,4 +160,11 @@ function Page() {
   );
 }
 
-export default Page;
+export default function Page() {
+  // useSearchParams precisa de Suspense para a página poder ser pré-renderizada.
+  return (
+    <Suspense fallback={null}>
+      <Transacoes />
+    </Suspense>
+  );
+}

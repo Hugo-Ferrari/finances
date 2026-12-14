@@ -9,13 +9,23 @@ import { useEffect, useState } from "react";
 type Categoria = { id: number; nome: string };
 type Conta = { id: number; nome: string };
 
+export type TipoFiltro = "" | "ENTRADA" | "SAIDA";
+
 export type FiltrosTransacao = {
   busca: string;
+  /** "" = receitas e despesas */
+  tipo: TipoFiltro;
   periodo: string;
   conta: number | null;
   categoria: number | null;
   ativo: boolean;
 };
+
+const TIPOS: { valor: TipoFiltro; rotulo: string; ativo: string }[] = [
+  { valor: "", rotulo: "Todas", ativo: "border-primary bg-primary text-white" },
+  { valor: "ENTRADA", rotulo: "Receitas", ativo: "border-income bg-income-light text-income" },
+  { valor: "SAIDA", rotulo: "Despesas", ativo: "border-expense bg-expense-light text-expense" },
+];
 
 interface BuscarTransacaoProps {
   filtros: FiltrosTransacao;
@@ -32,8 +42,8 @@ function BuscarTransacao({ filtros, onChange }: BuscarTransacaoProps) {
         const [cats, conts] = await Promise.all([listarCategoria(), listarConta()]);
         setCategorias(cats);
         setContas(conts);
-      } catch (error) {
-        console.error("Erro ao carregar filtros:", error);
+      } catch {
+        // Sem as listas, os selects ficam só com "Todas".
       }
     }
     carregarDados();
@@ -44,15 +54,15 @@ function BuscarTransacao({ filtros, onChange }: BuscarTransacaoProps) {
   }
 
   function limpar() {
-    onChange({ busca: "", periodo: "", conta: null, categoria: null, ativo: true });
+    onChange({ busca: "", tipo: "", periodo: "", conta: null, categoria: null, ativo: true });
   }
 
   const temFiltroAtivo =
-    filtros.busca || filtros.periodo || filtros.conta || filtros.categoria;
+    filtros.busca || filtros.tipo || filtros.periodo || filtros.conta || filtros.categoria;
 
   return (
     <div className="card p-5 sm:p-6">
-    
+
       <div className="mb-5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Filter size={16} className="text-accent" />
@@ -71,9 +81,24 @@ function BuscarTransacao({ filtros, onChange }: BuscarTransacaoProps) {
         )}
       </div>
 
-     
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Tipo de transação">
+        {TIPOS.map(({ valor, rotulo, ativo }) => (
+          <button
+            key={rotulo}
+            type="button"
+            aria-pressed={filtros.tipo === valor}
+            onClick={() => atualizar({ tipo: valor })}
+            className={`h-9 rounded-full border px-4 text-sm font-semibold transition ${
+              filtros.tipo === valor ? ativo : "border-border text-muted hover:border-accent hover:text-foreground"
+            }`}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(200px,1.5fr)_repeat(3,minmax(130px,1fr))_auto]">
-        
+
         <div className="flex flex-col gap-1.5">
           <label className="form-label">Buscar</label>
           <input
@@ -85,7 +110,6 @@ function BuscarTransacao({ filtros, onChange }: BuscarTransacaoProps) {
           />
         </div>
 
-       
         <div className="flex flex-col gap-1.5">
           <label className="form-label">Período</label>
           <select
@@ -101,7 +125,6 @@ function BuscarTransacao({ filtros, onChange }: BuscarTransacaoProps) {
           </select>
         </div>
 
-       
         <div className="flex flex-col gap-1.5">
           <label className="form-label">Conta</label>
           <select
@@ -120,7 +143,6 @@ function BuscarTransacao({ filtros, onChange }: BuscarTransacaoProps) {
           </select>
         </div>
 
-        
         <div className="flex flex-col gap-1.5">
           <label className="form-label">Categoria</label>
           <select
@@ -139,7 +161,6 @@ function BuscarTransacao({ filtros, onChange }: BuscarTransacaoProps) {
           </select>
         </div>
 
-       
         <div className="flex flex-col gap-1.5">
           <label className="form-label">Contas</label>
           <button
