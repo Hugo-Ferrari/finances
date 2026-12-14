@@ -17,6 +17,9 @@ export interface MesAtual {
   metaValor: number;
   falta: number;
   folga: number;
+  /** Depósitos - retiradas em caixinhas no mês */
+  guardado: number;
+  /** guardado / metaValor (0 a 1) */
   progresso: number;
   aguardandoRenda: boolean;
   diasRestantes: number;

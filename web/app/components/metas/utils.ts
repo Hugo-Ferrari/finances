@@ -61,7 +61,6 @@ export const ICONES: Record<string, LucideIcon> = {
   Trophy, Wallet, Zap,
 };
 
-
 export const NOMES_CATEGORIA: Record<CategoriaConquista, string> = {
   inicio: "Primeiros passos",
   metas: "Meta do mês",

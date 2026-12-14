@@ -5,7 +5,7 @@ import { Transacao } from "../types/transacao";
 const normalizar = (texto: string) =>
   texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
 
-/** Aplica busca, período, conta, categoria e "somente contas ativas". */
+/** Aplica busca, tipo, período, conta, categoria e "somente contas ativas". */
 export function filtrarTransacoes(
   transacoes: Transacao[],
   filtros: FiltrosTransacao,
@@ -47,6 +47,7 @@ export function filtrarTransacoes(
 
     return (
       correspondeBusca &&
+      (!filtros.tipo || item.tipoTransacao === filtros.tipo) &&
       (!inicioPeriodo || data >= inicioPeriodo) &&
       (!fimPeriodo || data < fimPeriodo) &&
       (filtros.conta === null || item.conta.id === filtros.conta) &&
@@ -54,4 +55,6 @@ export function filtrarTransacoes(
         item.categoria?.id === filtros.categoria) &&
       (!filtros.ativo || item.conta.ativa !== false)
     );
-  });}
+  });
+}
+

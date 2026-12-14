@@ -24,7 +24,6 @@ import { createPortal } from "react-dom";
 import { useAuthStore } from "../store/auth.store";
 import { encerrarSessao } from "../services/auth.service";
 
-
 type NavItemDef = {
   id: string;
   label: string;
@@ -35,7 +34,6 @@ type NavItemDef = {
   /** No celular o item sai da barra e fica no menu "Mais". */
   noMenuMais?: boolean;
 };
-
 
 const NAV_ITEMS: NavItemDef[] = [
   { id: "dashboard",  label: "Dashboard",   icon: LayoutGrid,    href: "/dashboard" },
@@ -55,7 +53,6 @@ function estaAtivo(item: NavItemDef, pathname: string) {
     (rota) => pathname === rota || pathname.startsWith(`${rota}/`),
   );
 }
-
 
 interface NavLinkProps {
   item: NavItemDef;
@@ -94,7 +91,6 @@ function NavLink({ item, isActive, expanded, className }: NavLinkProps) {
     </li>
   );
 }
-
 
 interface MenuMaisProps {
   ativo: boolean;
@@ -189,7 +185,6 @@ function MenuMais({ ativo, saindo, erroAoSair, onSair }: MenuMaisProps) {
   );
 }
 
-
 function NavBar() {
   const [expanded, setExpanded] = useState(false);
   const [logoutLoading, setLogoutLoading] = useState(false);
@@ -223,7 +218,7 @@ function NavBar() {
       ].join(" ")}
       aria-label="Navegação principal"
     >
-     
+
       <div
         className={[
           "site-nav-header mb-6 flex items-center",
@@ -254,7 +249,6 @@ function NavBar() {
         </button>
       </div>
 
-      
       <ul className="site-nav-list flex flex-col gap-1">
         {NAV_ITEMS.map((item) => (
           <NavLink
@@ -275,10 +269,8 @@ function NavBar() {
         </li>
       </ul>
 
-      
       <div className="flex-1" />
 
-      
       <div className="site-nav-footer flex flex-col gap-1 border-t border-border pt-3">
         {logoutError && (
           <p role="alert" className="px-2 text-xs text-expense animate-fade-in">

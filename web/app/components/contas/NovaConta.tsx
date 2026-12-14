@@ -46,7 +46,7 @@ function NovaConta({ onClose }: NovaConta) {
 
   return (
     <div className="card p-5 animate-fade-in sm:p-6">
-      
+
       <div className="mb-6 flex items-start justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-light">
@@ -72,12 +72,11 @@ function NovaConta({ onClose }: NovaConta) {
         </button>
       </div>
 
-      
       <form
         onSubmit={enviarFormulario}
         className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(150px,0.8fr)_minmax(170px,0.9fr)_auto] lg:items-end"
       >
-        
+
         <label className="flex flex-col gap-1.5">
           <span className="form-label">Nome da conta</span>
           <input
@@ -89,7 +88,6 @@ function NovaConta({ onClose }: NovaConta) {
           />
         </label>
 
-        
         <label className="flex flex-col gap-1.5">
           <span className="form-label">Saldo inicial</span>
           <input
@@ -102,7 +100,6 @@ function NovaConta({ onClose }: NovaConta) {
           />
         </label>
 
-        
         <label className="flex flex-col gap-1.5">
           <span className="form-label">Tipo de conta</span>
           <select
@@ -119,14 +116,12 @@ function NovaConta({ onClose }: NovaConta) {
           </span>
         </label>
 
-       
         <Button type="submit" loading={carregando}>
           Criar conta
           {!carregando && <ArrowRight size={16} />}
         </Button>
       </form>
 
-      
       {erro && (
         <p role="alert" className="mt-4 text-sm font-medium text-expense animate-fade-in">
           {erro}

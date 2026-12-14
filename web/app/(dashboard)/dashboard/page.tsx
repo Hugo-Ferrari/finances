@@ -24,7 +24,8 @@ import { obterMetas } from "@/app/services/metas.service";
 import { ResumoMetas } from "@/app/types/metas";
 
 import { useAuthStore } from "@/app/store/auth.store";
-import { listarTodasTransacoes } from "@/app/services/transacao.service";
+import { listarPorPeriodo } from "@/app/services/transacao.service";
+import { intervaloUltimosMeses } from "@/app/lib/formatters";
 import { listarConta } from "@/app/services/conta.service";
 import { listarOrcamento } from "@/app/services/orcamento.service";
 import { listarCaixinhas } from "@/app/services/caixinha.service";
@@ -43,6 +44,8 @@ import {
 } from "@/app/lib/financas";
 import { Transacao } from "@/app/types/transacao";
 import { Conta } from "@/app/types/conta";
+
+const MESES_GRAFICO = 6;
 
 /** Carregando = undefined; falhou = null (os extras somem sem travar o resto). */
 type Talvez<T> = T | null | undefined;
@@ -70,7 +73,9 @@ function Page() {
 
   const carregar = useCallback(() => {
     const falhou = () => setErro(true);
-    listarTodasTransacoes().then(setTransacoes).catch(falhou);
+    // O dashboard só mostra os últimos 6 meses: não precisa baixar o histórico inteiro.
+    const { inicio, fim } = intervaloUltimosMeses(MESES_GRAFICO);
+    listarPorPeriodo(inicio, fim).then(setTransacoes).catch(falhou);
     listarConta().then(setContas).catch(falhou);
     listarOrcamento().then(setOrcamentos).catch(falhou);
     // Extras: se falharem, o dashboard abre sem eles.
@@ -99,7 +104,7 @@ function Page() {
     () =>
       transacoes && {
         resumo: resumoDoMes(transacoes, mes),
-        serie: serieMensal(transacoes, 6),
+        serie: serieMensal(transacoes, MESES_GRAFICO),
         recentes: ordenarPorDataDesc(transacoes).slice(0, 6),
       },
     [transacoes, mes],
@@ -166,7 +171,21 @@ function Page() {
               caixinhas={guardado}
               resumo={doMes.resumo}
               nomeMes={nomeDoMes(mes)}
-              meta={gastarHoje ? gastarHoje.metaPercentual / 100 : undefined}
+              meta={
+                metas
+                  ? metas.metaPercentual / 100
+                  : gastarHoje
+                    ? gastarHoje.metaPercentual / 100
+                    : undefined
+              }
+              guardado={
+                metas
+                  ? {
+                      valor: metas.mesAtual.guardado,
+                      renda: metas.mesAtual.entradas + metas.mesAtual.entradasPendentes,
+                    }
+                  : undefined
+              }
             />
           ) : (
             <SkeletonCard altura={260} />

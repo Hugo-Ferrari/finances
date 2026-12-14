@@ -1,18 +1,13 @@
 "use client";
 
-import { Eye, EyeOff, Lock, Mail, ShieldCheck, User } from "lucide-react";
-import NextImage from "next/image";
+import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { cadastro } from "../../services/auth.service";
 import Button from "../../components/ui/Button";
-import PainelAuth from "../../components/PainelAuth";
-import Autoria from "../../components/Autoria";
+import LayoutAuth from "../../components/auth/LayoutAuth";
 import { usePaginaPronta } from "../../hooks/usePaginaPronta";
-
-
-
 
 function CadastroPage() {
   const [nome, setNome] = useState("");
@@ -41,162 +36,120 @@ function CadastroPage() {
   }
 
   return (
-    <main className="min-h-screen w-full bg-background">
-      <div className="grid min-h-screen w-full lg:grid-cols-[0.95fr_1.05fr]">
-
-        
-        <section className="relative flex min-h-screen flex-col items-center justify-center px-6 py-10 sm:px-10 lg:px-16 xl:px-20">
-
-          
-          <div className="absolute left-6 top-8 flex items-center gap-2.5 sm:left-10">
-            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-primary shadow-sm">
-              <NextImage src="/icons/icon-192.png" alt="FinLogic" width={36} height={36} />
-            </div>
-            <span className="text-lg font-extrabold tracking-tight text-primary">FinLogic</span>
+    <LayoutAuth subtitulo="Crie sua conta e comece a organizar seu dinheiro.">
+      <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="nome" className="form-label">Nome completo</label>
+          <div className="form-input-group auth-field">
+            <User size={17} className="shrink-0 text-muted-light" />
+            <input
+              id="nome"
+              type="text"
+              name="nome"
+              placeholder="Seu nome completo"
+              autoComplete="name"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              className="form-input-control"
+            />
           </div>
+        </div>
 
-          
-          <div className="w-full max-w-md animate-fade-in">
-            <div className="mb-8">
-              <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-                Crie sua conta
-              </h1>
-              <p className="mt-3 text-sm leading-6 text-muted">
-                Já tem uma conta?{" "}
-                <Link
-                  href="/login"
-                  className="font-semibold text-primary underline underline-offset-4 transition-opacity hover:opacity-75"
-                >
-                  Entrar
-                </Link>
-              </p>
-            </div>
-
-            <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5">
-
-              
-              <div className="flex flex-col gap-2">
-                <label htmlFor="nome" className="form-label">Nome completo</label>
-                <div className="form-input-group">
-                  <User size={17} className="shrink-0 text-muted-light" />
-                  <input
-                    id="nome"
-                    type="text"
-                    name="nome"
-                    placeholder="Seu nome completo"
-                    autoComplete="name"
-                    value={nome}
-                    onChange={(e) => setNome(e.target.value)}
-                    className="form-input-control"
-                  />
-                </div>
-              </div>
-
-              
-              <div className="flex flex-col gap-2">
-                <label htmlFor="email" className="form-label">E-mail</label>
-                <div className="form-input-group">
-                  <Mail size={17} className="shrink-0 text-muted-light" />
-                  <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    placeholder="exemplo@gmail.com"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="form-input-control"
-                  />
-                </div>
-              </div>
-
-             
-              <div className="flex flex-col gap-2">
-                <label htmlFor="senha" className="form-label">Senha</label>
-                <div className="form-input-group">
-                  <Lock size={17} className="shrink-0 text-muted-light" />
-                  <input
-                    id="senha"
-                    type={mostrarSenha ? "text" : "password"}
-                    name="senha"
-                    placeholder="Mínimo 8 caracteres"
-                    autoComplete="new-password"
-                    value={senha}
-                    onChange={(e) => setSenha(e.target.value)}
-                    className="form-input-control"
-                  />
-                  <button
-                    type="button"
-                    aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
-                    onClick={() => setMostrarSenha((v) => !v)}
-                    className="shrink-0 text-muted-light transition-colors hover:text-foreground"
-                  >
-                    {mostrarSenha ? <EyeOff size={17} /> : <Eye size={17} />}
-                  </button>
-                </div>
-                <p className="text-xs text-muted-light">
-                  Mínimo de 8 caracteres, contendo letras e números.
-                </p>
-              </div>
-
-              
-              <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-muted">
-                <input
-                  type="checkbox"
-                  required
-                  checked={aceitouTermos}
-                  onChange={(e) => setAceitouTermos(e.target.checked)}
-                  className="mt-0.5 shrink-0"
-                />
-                <span>
-                  Concordo com os{" "}
-                  <a href="/termos" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
-                    Termos de Uso
-                  </a>{" "}
-                  e a{" "}
-                  <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
-                    Política de Privacidade
-                  </a>
-                  .
-                </span>
-              </label>
-
-              
-              {erro && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-expense/20 bg-expense-light px-4 py-3 text-sm font-medium text-expense animate-fade-in"
-                >
-                  {erro}
-                </div>
-              )}
-
-              
-              <Button
-                type="submit"
-                loading={carregando}
-                disabled={!paginaPronta}
-                size="lg"
-                className="w-full rounded-xl"
-              >
-                {carregando ? "Criando conta..." : "Criar conta"}
-              </Button>
-            </form>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="email" className="form-label">E-mail</label>
+          <div className="form-input-group auth-field">
+            <Mail size={17} className="shrink-0 text-muted-light" />
+            <input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="exemplo@gmail.com"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="form-input-control"
+            />
           </div>
+        </div>
 
-          
-          <div className="mt-8 flex items-center gap-2 text-xs text-muted lg:hidden">
-            <ShieldCheck size={13} />
-            <span>Seus dados são protegidos com segurança.</span>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="senha" className="form-label">Senha</label>
+          <div className="form-input-group auth-field">
+            <Lock size={17} className="shrink-0 text-muted-light" />
+            <input
+              id="senha"
+              type={mostrarSenha ? "text" : "password"}
+              name="senha"
+              placeholder="Mínimo 8 caracteres"
+              autoComplete="new-password"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              className="form-input-control"
+            />
+            <button
+              type="button"
+              aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+              onClick={() => setMostrarSenha((v) => !v)}
+              className="shrink-0 text-muted-light transition-colors hover:text-foreground"
+            >
+              {mostrarSenha ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
           </div>
+          <p className="text-xs text-muted-light">
+            Mínimo de 8 caracteres, contendo letras e números.
+          </p>
+        </div>
 
-          <Autoria className="mt-6" />
-        </section>
+        <label className="flex cursor-pointer items-start gap-3 text-xs leading-5 text-muted">
+          <input
+            type="checkbox"
+            required
+            checked={aceitouTermos}
+            onChange={(e) => setAceitouTermos(e.target.checked)}
+            className="mt-0.5 shrink-0"
+          />
+          <span>
+            Concordo com os{" "}
+            <a href="/termos" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+              Termos de Uso
+            </a>{" "}
+            e a{" "}
+            <a href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">
+              Política de Privacidade
+            </a>
+            .
+          </span>
+        </label>
 
-        
-        <PainelAuth />
+        {erro && (
+          <div
+            role="alert"
+            className="rounded-xl border border-expense/20 bg-expense-light px-4 py-3 text-sm font-medium text-expense animate-fade-in"
+          >
+            {erro}
+          </div>
+        )}
+
+        <Button
+          type="submit"
+          loading={carregando}
+          disabled={!paginaPronta}
+          size="lg"
+          className="auth-botao"
+        >
+          {carregando ? "Criando conta..." : "Criar conta"}
+        </Button>
+      </form>
+
+      <div className="my-6 flex items-center gap-3 text-xs text-muted-light">
+        <span className="h-px flex-1 bg-border" />
+        Já tem uma conta?
+        <span className="h-px flex-1 bg-border" />
       </div>
-    </main>
+      <Link href="/login" className="auth-botao-secundario">
+        Entrar
+      </Link>
+    </LayoutAuth>
   );
 }
 

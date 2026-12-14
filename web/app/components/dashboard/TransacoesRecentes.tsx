@@ -195,7 +195,14 @@ export default function TransacoesRecentes({ transacoes }: { transacoes: Transac
       ) : (
         <div className="mt-2 divide-y divide-border">
           {transacoes.map((t) => (
-            <LinhaTransacao key={t.id} transacao={t} />
+            <Link
+              key={t.id}
+              href={`/transacoes?tipo=${t.tipoTransacao}`}
+              title={`Ver ${t.tipoTransacao === "ENTRADA" ? "receitas" : "despesas"} no histórico`}
+              className="-mx-2 block rounded-xl px-2 transition-colors hover:bg-surface-hover"
+            >
+              <LinhaTransacao transacao={t} />
+            </Link>
           ))}
         </div>
       )}

@@ -1,7 +1,6 @@
 "use client";
 
-import { Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
-import NextImage from "next/image";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -10,12 +9,8 @@ import { buscarUsuario, login } from "../../services/auth.service";
 import { mensagemDeErro } from "../../lib/erros";
 import axios from "axios";
 import Button from "../../components/ui/Button";
-import PainelAuth from "../../components/PainelAuth";
-import Autoria from "../../components/Autoria";
+import LayoutAuth from "../../components/auth/LayoutAuth";
 import { usePaginaPronta } from "../../hooks/usePaginaPronta";
-
-
-
 
 function LoginPage() {
   const [email, setEmail] = useState("");
@@ -63,136 +58,94 @@ function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen w-full bg-background">
-      <div className="grid min-h-screen w-full lg:grid-cols-[0.95fr_1.05fr]">
-
-        
-        <section className="relative flex min-h-screen flex-col items-center justify-center px-6 py-10 sm:px-10 lg:px-16 xl:px-20">
-
-          
-          <div className="absolute left-6 top-8 flex items-center gap-2.5 sm:left-10">
-            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl bg-primary shadow-sm">
-              <NextImage src="/icons/icon-192.png" alt="FinLogic" width={36} height={36} />
-            </div>
-            <span className="text-lg font-extrabold tracking-tight text-primary">FinLogic</span>
+    <LayoutAuth subtitulo="Entre para acompanhar quanto entra, quanto sai e quanto você guarda.">
+      <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="email" className="form-label">E-mail</label>
+          <div className="form-input-group auth-field">
+            <Mail size={17} className="shrink-0 text-muted-light" />
+            <input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="exemplo@gmail.com"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="form-input-control"
+            />
           </div>
+        </div>
 
-        
-          <div className="w-full max-w-md animate-fade-in">
-            <div className="mb-8">
-              <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
-                Entrar
-              </h1>
-              <p className="mt-3 text-sm leading-6 text-muted">
-                Não tem uma conta?{" "}
-                <Link
-                  href="/cadastro"
-                  className="font-semibold text-primary underline underline-offset-4 transition-opacity hover:opacity-75"
-                >
-                  Criar agora
-                </Link>
-              </p>
-            </div>
-
-            <form method="post" onSubmit={handleSubmit} className="flex flex-col gap-5">
-
-            
-              <div className="flex flex-col gap-2">
-                <label htmlFor="email" className="form-label">E-mail</label>
-                <div className="form-input-group">
-                  <Mail size={17} className="shrink-0 text-muted-light" />
-                  <input
-                    id="email"
-                    type="email"
-                    name="email"
-                    placeholder="exemplo@gmail.com"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="form-input-control"
-                  />
-                </div>
-              </div>
-
-              
-              <div className="flex flex-col gap-2">
-                <label htmlFor="senha" className="form-label">Senha</label>
-                <div className="form-input-group">
-                  <Lock size={17} className="shrink-0 text-muted-light" />
-                  <input
-                    id="senha"
-                    type={mostrarSenha ? "text" : "password"}
-                    name="senha"
-                    placeholder="Sua senha"
-                    autoComplete="current-password"
-                    value={senha}
-                    onChange={(e) => setSenha(e.target.value)}
-                    className="form-input-control"
-                  />
-                  <button
-                    type="button"
-                    aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
-                    onClick={() => setMostrarSenha((v) => !v)}
-                    className="shrink-0 text-muted-light transition-colors hover:text-foreground"
-                  >
-                    {mostrarSenha ? <EyeOff size={17} /> : <Eye size={17} />}
-                  </button>
-                </div>
-              </div>
-
-             
-              <label className="flex cursor-pointer items-center gap-2.5 text-sm text-muted">
-                <input
-                  type="checkbox"
-                  checked={lembrarDeMim}
-                  onChange={(e) => setLembrarDeMim(e.target.checked)}
-                />
-                Lembrar de mim
-              </label>
-
-             
-              {erro && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-expense/20 bg-expense-light px-4 py-3 text-sm font-medium text-expense animate-fade-in"
-                >
-                  {erro}
-                </div>
-              )}
-
-              
-              <Button
-                type="submit"
-                loading={carregando}
-                disabled={!paginaPronta}
-                size="lg"
-                className="w-full rounded-xl"
-              >
-                {carregando ? "Entrando..." : "Entrar"}
-              </Button>
-
-              {demorando && (
-                <p role="status" className="text-center text-xs leading-5 text-muted animate-fade-in">
-                  O servidor estava em repouso e está acordando. Pode levar até 1 minuto, só na primeira vez.
-                </p>
-              )}
-
-            </form>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="senha" className="form-label">Senha</label>
+          <div className="form-input-group auth-field">
+            <Lock size={17} className="shrink-0 text-muted-light" />
+            <input
+              id="senha"
+              type={mostrarSenha ? "text" : "password"}
+              name="senha"
+              placeholder="Sua senha"
+              autoComplete="current-password"
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              className="form-input-control"
+            />
+            <button
+              type="button"
+              aria-label={mostrarSenha ? "Ocultar senha" : "Mostrar senha"}
+              onClick={() => setMostrarSenha((v) => !v)}
+              className="shrink-0 text-muted-light transition-colors hover:text-foreground"
+            >
+              {mostrarSenha ? <EyeOff size={17} /> : <Eye size={17} />}
+            </button>
           </div>
+        </div>
 
-          
-          <div className="mt-8 flex items-center gap-2 text-xs text-muted lg:hidden">
-            <ShieldCheck size={13} />
-            <span>Seus dados são protegidos com segurança.</span>
+        <label className="flex cursor-pointer items-center gap-2.5 text-sm text-muted">
+          <input
+            type="checkbox"
+            checked={lembrarDeMim}
+            onChange={(e) => setLembrarDeMim(e.target.checked)}
+          />
+          Lembrar de mim
+        </label>
+
+        {erro && (
+          <div
+            role="alert"
+            className="rounded-xl border border-expense/20 bg-expense-light px-4 py-3 text-sm font-medium text-expense animate-fade-in"
+          >
+            {erro}
           </div>
+        )}
 
-          <Autoria className="mt-6" />
-        </section>
+        <Button
+          type="submit"
+          loading={carregando}
+          disabled={!paginaPronta}
+          size="lg"
+          className="auth-botao"
+        >
+          {carregando ? "Entrando..." : "Entrar"}
+        </Button>
 
-        
-        <PainelAuth />
+        {demorando && (
+          <p role="status" className="text-center text-xs leading-5 text-muted animate-fade-in">
+            O servidor estava em repouso e está acordando. Pode levar até 1 minuto, só na primeira vez.
+          </p>
+        )}
+      </form>
+
+      <div className="my-6 flex items-center gap-3 text-xs text-muted-light">
+        <span className="h-px flex-1 bg-border" />
+        Ainda não tem conta?
+        <span className="h-px flex-1 bg-border" />
       </div>
-    </main>
+      <Link href="/cadastro" className="auth-botao-secundario">
+        Criar conta grátis
+      </Link>
+    </LayoutAuth>
   );
 }
 

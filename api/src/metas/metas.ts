@@ -52,6 +52,8 @@ export interface EntradaMetas {
   orcamentos: OrcamentoMeta[];
   recorrentes: RecorrenteCalc[];
   caixinhas: CaixinhaMeta[];
+  /** Depósitos - retiradas em caixinhas no mês atual (o que de fato foi guardado). */
+  guardadoMes?: number;
 }
 
 export type StatusMes =
@@ -75,7 +77,9 @@ export interface MesAtual {
   falta: number;
   /** Quanto ainda dá para gastar sem perder a meta (0 se não sobra) */
   folga: number;
-  /** projecao / metaValor, entre 0 e 1 */
+  /** Guardado de fato no mês: depósitos - retiradas em caixinhas */
+  guardado: number;
+  /** guardado / metaValor, entre 0 e 1 (sobe a cada depósito) */
   progresso: number;
   aguardandoRenda: boolean;
   diasRestantes: number;
@@ -252,10 +256,13 @@ export function avaliarMesAtual(entrada: EntradaMetas): MesAtual {
   const metaValor = centavos(rendaEsperada * meta);
   const falta = centavos(Math.max(0, metaValor - projecao));
   const folga = centavos(Math.max(0, projecao - metaValor));
+  // A barra mostra o que já foi guardado (sobe a cada depósito na caixinha);
+  // a projeção continua decidindo o status (se a meta corre risco).
+  const guardado = centavos(entrada.guardadoMes ?? 0);
   const progresso =
     metaValor > 0
-      ? Math.max(0, Math.min(1, projecao / metaValor))
-      : projecao >= 0
+      ? Math.max(0, Math.min(1, guardado / metaValor))
+      : guardado > 0
         ? 1
         : 0;
 
@@ -278,6 +285,7 @@ export function avaliarMesAtual(entrada: EntradaMetas): MesAtual {
     metaValor,
     falta,
     folga,
+    guardado,
     progresso,
     aguardandoRenda: entradas === 0 && entradasPendentes > 0,
     diasRestantes: diasEntre(hoje, ultimoDia(competencia)) + 1,

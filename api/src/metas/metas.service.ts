@@ -76,14 +76,18 @@ export class MetasService {
           tipo: { in: ['DEPOSITO', 'RETIRADA'] },
           data: { gte: inicioDoDia(somarDias(hoje, -90)) },
         },
-        select: { caixinhaId: true, tipo: true, valor: true },
+        select: { caixinhaId: true, tipo: true, valor: true, data: true },
       }),
     ]);
 
     // Ritmo de cada caixinha: depósitos - retiradas dos últimos 90 dias.
+    // E o guardado no mês atual, que alimenta a barra da meta.
+    const competenciaAtual = competenciaDe(hoje);
     const aportePorCaixinha = new Map<number, number>();
+    let guardadoMes = 0;
     for (const m of aportes) {
       const v = Number(m.valor) * (m.tipo === 'DEPOSITO' ? 1 : -1);
+      if (competenciaDe(dia(m.data)) === competenciaAtual) guardadoMes += v;
       aportePorCaixinha.set(
         m.caixinhaId,
         (aportePorCaixinha.get(m.caixinhaId) ?? 0) + v,
@@ -93,6 +97,7 @@ export class MetasService {
     const entrada: EntradaMetas = {
       hoje,
       metaPercentual: Number(usuario?.metaEconomia ?? 20),
+      guardadoMes,
       transacoes: transacoes.map((t) => ({
         tipo: t.tipoTransacao,
         valor: Number(t.valor),
