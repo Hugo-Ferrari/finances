@@ -52,7 +52,7 @@ export default function CardResumoMetas({ metas }: { metas: ResumoMetas }) {
         <div className="mt-4">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className={`badge ${status.classe}`}>{status.rotulo}</span>
-            <span className="num font-bold text-foreground">{pct}% da meta</span>
+            <span className="num font-bold text-foreground">{pct}% da meta guardada</span>
           </div>
           <div className="progress mt-2">
             <span

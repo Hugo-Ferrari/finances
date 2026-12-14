@@ -10,14 +10,16 @@ interface CardEconomiaProps {
   nomeMes: string;
   /** Meta de economia (fração da renda, ex.: 0.2). Padrão: 20%. */
   meta?: number;
+  /** O que foi guardado em caixinhas no mês e a renda esperada (vem das metas). */
+  guardado?: { valor: number; renda: number };
 }
 
-function mensagemTaxa(taxa: number | null, economia: number, meta: number) {
+function mensagemTaxa(taxa: number | null, guardado: number, meta: number) {
   const pct = `${Math.round(meta * 100)}%`;
   if (taxa === null) return "Registre suas entradas do mês para acompanhar quanto você guarda.";
-  if (economia < 0) return "Você gastou mais do que recebeu este mês. Reveja as maiores despesas.";
-  if (taxa >= meta) return `Ótimo! Você está acima da meta de guardar ${pct} da renda.`;
-  return `Tente guardar pelo menos ${pct} do que entra. Você está quase lá.`;
+  if (taxa >= meta) return `Ótimo! Você já guardou ${formatarMoeda(guardado)}, acima da meta de ${pct} da renda.`;
+  if (guardado <= 0) return `Guarde em uma caixinha para a taxa subir. A meta é ${pct} da renda.`;
+  return `Você guardou ${formatarMoeda(guardado)}. Continue: a meta é ${pct} da renda.`;
 }
 
 /** Destaque do dashboard: patrimônio e quanto sobrou no mês. */
@@ -27,8 +29,12 @@ export default function CardEconomia({
   resumo,
   nomeMes,
   meta = META_TAXA_ECONOMIA,
+  guardado,
 }: CardEconomiaProps) {
-  const taxa = resumo.taxa;
+  // Taxa = guardado nas caixinhas / renda do mês (mesma conta da tela de metas).
+  const valorGuardado = guardado?.valor ?? Math.max(0, resumo.economia);
+  const renda = guardado?.renda ?? resumo.entradas;
+  const taxa = renda > 0 ? valorGuardado / renda : null;
   const percentual = taxa === null ? 0 : Math.max(0, Math.min(taxa, 1));
   const atingiuMeta = taxa !== null && taxa >= meta;
 
@@ -109,7 +115,7 @@ export default function CardEconomia({
             />
           </div>
           <p className="mt-3 text-sm leading-relaxed text-white/75">
-            {mensagemTaxa(taxa, resumo.economia, meta)}
+            {mensagemTaxa(taxa, valorGuardado, meta)}
           </p>
         </div>
       </div>

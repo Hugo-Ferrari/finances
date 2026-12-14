@@ -52,6 +52,21 @@ function rec(parcial: Partial<RecorrenteCalc>): RecorrenteCalc {
 }
 
 describe('mês atual', () => {
+  it('a barra da meta sobe com o que foi guardado nas caixinhas', () => {
+    const transacoes = [t('2026-12-05', 'ENTRADA', 5000)];
+    const antes = avaliarMesAtual(entrada({ transacoes }));
+    expect(antes.guardado).toBe(0);
+    expect(antes.progresso).toBe(0);
+
+    const depois = avaliarMesAtual(entrada({ transacoes, guardadoMes: 500 }));
+    expect(depois.metaValor).toBe(1000);
+    expect(depois.guardado).toBe(500);
+    expect(depois.progresso).toBeCloseTo(0.5);
+
+    const batida = avaliarMesAtual(entrada({ transacoes, guardadoMes: 1500 }));
+    expect(batida.progresso).toBe(1);
+  });
+
   it('sem renda e sem gastos fica SEM_RENDA', () => {
     expect(avaliarMesAtual(entrada({})).status).toBe('SEM_RENDA');
   });
