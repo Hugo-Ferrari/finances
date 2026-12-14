@@ -1,15 +1,17 @@
-import { IsNumber, IsOptional } from 'class-validator';
+import { IsInt, IsNumber, IsOptional, IsPositive } from 'class-validator';
 
 export class CreateOrcamento {
-  @IsNumber()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
   valor!: number;
 
-  @IsNumber()
+  @IsInt()
   categoriaId!: number;
 }
 
 export class UpdateOrcamento {
   @IsOptional()
-  @IsNumber()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @IsPositive()
   valor?: number;
 }

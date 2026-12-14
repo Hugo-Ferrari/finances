@@ -41,11 +41,10 @@ function NovaCategoria() {
         nome: nomeCategoria.trim(),
       });
 
+      // Limite é opcional: pode ser definido (ou alterado) depois, no card da categoria.
+      const limite = Math.round(Number(valorOrcamento) * 100) / 100;
       try {
-        await criarOrcamento({
-          valor: Number(valorOrcamento),
-          categoriaId: categoria.id,
-        });
+        if (limite > 0) await criarOrcamento({ valor: limite, categoriaId: categoria.id });
       } catch (error) {
         // Sem orçamento a categoria ficaria pela metade: desfaz a criação.
         await deletarCategoria(categoria.id).catch(() => undefined);

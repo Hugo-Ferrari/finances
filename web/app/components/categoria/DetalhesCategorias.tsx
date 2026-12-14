@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 
 import { deletarCategoria, listarCategoria } from "@/app/services/categoria.service";
 import { listarOrcamento } from "@/app/services/orcamento.service";
@@ -15,6 +15,7 @@ import CardOrcamento from "@/app/components/dashboard/CardOrcamento";
 import SkeletonCard from "@/app/components/ui/Skeleton";
 import CriarCategoria from "./CriarCategoria";
 import IconeCategoria from "./IconeCategoria";
+import ModalOrcamento from "./ModalOrcamento";
 
 type Categoria = { id: number; nome: string };
 type Dados = { categorias: Categoria[]; orcamentos: Orcamento[]; despesas: DespesaCategoria[] };
@@ -32,6 +33,7 @@ function DetalhesCategorias() {
   const [paraExcluir, setParaExcluir] = useState<Categoria | null>(null);
   const [excluindo, setExcluindo] = useState(false);
   const [erroExclusao, setErroExclusao] = useState("");
+  const [paraEditar, setParaEditar] = useState<Categoria | null>(null);
 
   useEffect(() => {
     Promise.all([listarCategoria(), listarOrcamento(), ListarDespesasCategoria(intervaloMesAtual())])
@@ -80,10 +82,24 @@ function DetalhesCategorias() {
 
   const gastoDe = (id: number) =>
     dados.despesas.filter((d) => d.categoriaId === id).reduce((t, d) => t + Number(d.valor ?? 0), 0);
+  const orcamentoDe = (id: number) => dados.orcamentos.find((x) => x.categoriaId === id) ?? null;
   const limiteDe = (id: number) => {
-    const o = dados.orcamentos.find((x) => x.categoriaId === id);
+    const o = orcamentoDe(id);
     return o ? Number(o.valor) : null;
   };
+
+  function aoSalvarOrcamento(categoriaId: number, salvo: Orcamento | null) {
+    setDados((atual) =>
+      atual && {
+        ...atual,
+        orcamentos: [
+          ...atual.orcamentos.filter((o) => o.categoriaId !== categoriaId),
+          ...(salvo ? [salvo] : []),
+        ],
+      },
+    );
+    setParaEditar(null);
+  }
 
   const limiteTotal = dados.orcamentos.reduce((t, o) => t + Number(o.valor), 0);
   const gastoOrcado = dados.orcamentos.reduce((t, o) => t + gastoDe(o.categoriaId), 0);
@@ -137,6 +153,15 @@ function DetalhesCategorias() {
                       </span>
                     </div>
                   </div>
+                  <div className="flex shrink-0 items-center gap-0.5">
+                  <button
+                    type="button"
+                    aria-label={`Editar limite de ${formatarNomeCategoria(c.nome)}`}
+                    onClick={() => setParaEditar(c)}
+                    className="rounded-lg p-1.5 text-muted-light transition hover:bg-surface-dim hover:text-primary"
+                  >
+                    <Pencil size={16} />
+                  </button>
                   <button
                     type="button"
                     aria-label={`Excluir categoria ${formatarNomeCategoria(c.nome)}`}
@@ -148,6 +173,7 @@ function DetalhesCategorias() {
                   >
                     <Trash2 size={16} />
                   </button>
+                  </div>
                 </div>
 
                 <div className="mt-5 flex items-baseline justify-between gap-2">
@@ -169,12 +195,30 @@ function DetalhesCategorias() {
                     </p>
                   </>
                 )}
+                {c.limite === null && (
+                  <button
+                    type="button"
+                    onClick={() => setParaEditar(c)}
+                    className="mt-3 self-start text-xs font-semibold text-accent hover:underline"
+                  >
+                    + Definir limite mensal
+                  </button>
+                )}
               </article>
             );
           })}
           <CriarCategoria />
         </div>
       </section>
+
+      {paraEditar && (
+        <ModalOrcamento
+          categoria={paraEditar}
+          orcamento={orcamentoDe(paraEditar.id)}
+          onFechar={() => setParaEditar(null)}
+          onSalvo={(salvo) => aoSalvarOrcamento(paraEditar.id, salvo)}
+        />
+      )}
 
       {paraExcluir && (
         <ModalPortal>
