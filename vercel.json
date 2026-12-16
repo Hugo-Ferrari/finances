@@ -3,55 +3,55 @@
   "rewrites": [
     {
       "source": "/usuario",
-      "destination": "https://finances-koqv.onrender.com/usuario"
+      "destination": "https://finances-qddd.vercel.app/usuario"
     },
     {
       "source": "/usuario/(.*)",
-      "destination": "https://finances-koqv.onrender.com/usuario/$1"
+      "destination": "https://finances-qddd.vercel.app/usuario/$1"
     },
     {
       "source": "/auth/(.*)",
-      "destination": "https://finances-koqv.onrender.com/auth/$1"
+      "destination": "https://finances-qddd.vercel.app/auth/$1"
     },
     {
       "source": "/conta",
-      "destination": "https://finances-koqv.onrender.com/conta"
+      "destination": "https://finances-qddd.vercel.app/conta"
     },
     {
       "source": "/conta/(.*)",
-      "destination": "https://finances-koqv.onrender.com/conta/$1"
+      "destination": "https://finances-qddd.vercel.app/conta/$1"
     },
     {
       "source": "/categoria",
-      "destination": "https://finances-koqv.onrender.com/categoria"
+      "destination": "https://finances-qddd.vercel.app/categoria"
     },
     {
       "source": "/categoria/(.*)",
-      "destination": "https://finances-koqv.onrender.com/categoria/$1"
+      "destination": "https://finances-qddd.vercel.app/categoria/$1"
     },
     {
       "source": "/transacao",
-      "destination": "https://finances-koqv.onrender.com/transacao"
+      "destination": "https://finances-qddd.vercel.app/transacao"
     },
     {
       "source": "/transacao/(.*)",
-      "destination": "https://finances-koqv.onrender.com/transacao/$1"
+      "destination": "https://finances-qddd.vercel.app/transacao/$1"
     },
     {
       "source": "/orcamento",
-      "destination": "https://finances-koqv.onrender.com/orcamento"
+      "destination": "https://finances-qddd.vercel.app/orcamento"
     },
     {
       "source": "/orcamento/(.*)",
-      "destination": "https://finances-koqv.onrender.com/orcamento/$1"
+      "destination": "https://finances-qddd.vercel.app/orcamento/$1"
     },
     {
       "source": "/ia/(.*)",
-      "destination": "https://finances-koqv.onrender.com/ia/$1"
+      "destination": "https://finances-qddd.vercel.app/ia/$1"
     },
     {
       "source": "/api/(.*)",
-      "destination": "https://finances-koqv.onrender.com/api/$1"
+      "destination": "https://finances-qddd.vercel.app/api/$1"
     },
     {
       "source": "/(.*)",
