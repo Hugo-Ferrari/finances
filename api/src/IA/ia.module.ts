@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { IaService } from './ia.service';
 import { ControllerIA } from './ia.controller';
-import { PrismaModule } from 'src/prisma/prisma.module'; // ajuste ao seu caminho
+import { PrismaModule } from '../prisma/prisma.module'; // ajuste ao seu caminho
 
 @Module({
   imports: [PrismaModule],

@@ -4,12 +4,12 @@ import {
   ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-import { Prisma } from 'src/generated/prisma/client.ts/client';
+import { Prisma } from '../generated/prisma/client.ts/client';
 import { TransacaoRepository } from './transacao.repository';
 import { createTransacaoDto } from './dto/createTransacaoDto';
 import { updateTransacaoDto } from './dto/updateTransacaoDto';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { dataDaTransacao } from 'src/common/datas';
+import { PrismaService } from '../prisma/prisma.service';
+import { dataDaTransacao } from '../common/datas';
 import { Decimal } from '@prisma/client/runtime/client';
 
 @Injectable()

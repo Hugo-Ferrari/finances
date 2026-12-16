@@ -14,7 +14,7 @@ import {
   Min,
 } from 'class-validator';
 import { PartialType } from '@nestjs/mapped-types';
-import { TipoTransacao } from 'src/generated/prisma/client.ts/enums';
+import { TipoTransacao } from '../../generated/prisma/client.ts/enums';
 
 const COMPETENCIA = /^\d{4}-(0[1-9]|1[0-2])$/;
 

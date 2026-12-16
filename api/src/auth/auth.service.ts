@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { LoginDto } from './dto/loginDto';
-import { UsuarioRepository } from 'src/usuario/usuario.repository';
+import { UsuarioRepository } from '../usuario/usuario.repository';
 import { JwtService } from '@nestjs/jwt';
 
 @Injectable()

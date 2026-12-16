@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { CaixinhaService } from 'src/caixinha/caixinha.service';
-import { paraCalculo } from 'src/planejamento/planejamento.service';
+import { PrismaService } from '../prisma/prisma.service';
+import { CaixinhaService } from '../caixinha/caixinha.service';
+import { paraCalculo } from '../planejamento/planejamento.service';
 import {
   competenciaDe,
   somarCompetencia,
   somarDias,
-} from 'src/planejamento/calendario';
-import { hojeNoBrasil, inicioDoDia } from 'src/common/datas';
+} from '../planejamento/calendario';
+import { hojeNoBrasil, inicioDoDia } from '../common/datas';
 import {
   avaliarMesAtual,
   avaliarObjetivos,

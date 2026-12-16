@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { UpdateCategoriaDto } from './dto/updateCategoriaDto';
-import { Prisma } from 'src/generated/prisma/client.ts/client';
+import { Prisma } from '../generated/prisma/client.ts/client';
 
 @Injectable()
 export class CategoriaRepository {

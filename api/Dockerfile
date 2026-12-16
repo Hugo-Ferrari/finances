@@ -4,7 +4,8 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci
+# O postinstall gera o Prisma e precisa do DATABASE_URL: aqui ele é gerado no build logo abaixo.
+RUN npm ci --ignore-scripts
 
 COPY . .
 

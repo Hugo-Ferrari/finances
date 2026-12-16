@@ -1,4 +1,4 @@
-import { RecorrenteCalc } from 'src/planejamento/calendario';
+import { RecorrenteCalc } from '../planejamento/calendario';
 import {
   avaliarMesAtual,
   avaliarObjetivos,

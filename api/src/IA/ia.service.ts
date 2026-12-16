@@ -9,8 +9,8 @@ import {
 } from '@nestjs/common';
 import { GoogleGenAI, Type } from '@google/genai';
 
-import { PrismaService } from 'src/prisma/prisma.service';
-import { hojeNoBrasil } from 'src/common/datas';
+import { PrismaService } from '../prisma/prisma.service';
+import { hojeNoBrasil } from '../common/datas';
 import { OrigemLeitura, ResultadoComprovante } from './dto/ia';
 import { TIPOS_TRANSACAO, TipoTransacao } from './ia.constants';
 import { LeituraLocal, lerTextoComprovante } from './leitura-local';

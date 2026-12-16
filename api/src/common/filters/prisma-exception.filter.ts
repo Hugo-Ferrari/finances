@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { BaseExceptionFilter } from '@nestjs/core';
-import { Prisma } from 'src/generated/prisma/client.ts/client';
+import { Prisma } from '../../generated/prisma/client.ts/client';
 
 const MENSAGENS_DUPLICADO: Record<string, string> = {
   Usuario: 'Este e-mail já está cadastrado.',

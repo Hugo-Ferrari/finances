@@ -2,7 +2,7 @@ import { CategoriaRepository } from './../categoria/categoria.repoitory';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { OrcamentoRespository } from './orcamento.respository';
 import { CreateOrcamento, UpdateOrcamento } from './dto/orcamentoDto';
-import { UsuarioRepository } from 'src/usuario/usuario.repository';
+import { UsuarioRepository } from '../usuario/usuario.repository';
 
 @Injectable()
 export class OrcamentoService {

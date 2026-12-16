@@ -18,7 +18,7 @@ import {
   ocorrenciasEntre,
   RecorrenteCalc,
   somarCompetencia,
-} from 'src/planejamento/calendario';
+} from '../planejamento/calendario';
 
 export interface TransacaoMeta {
   tipo: 'ENTRADA' | 'SAIDA';

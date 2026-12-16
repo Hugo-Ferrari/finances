@@ -5,10 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Decimal } from '@prisma/client/runtime/client';
-import { Prisma } from 'src/generated/prisma/client.ts/client';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { TransacaoService } from 'src/transacao/transacao.service';
-import { hojeNoBrasil, inicioDoDia } from 'src/common/datas';
+import { Prisma } from '../generated/prisma/client.ts/client';
+import { PrismaService } from '../prisma/prisma.service';
+import { TransacaoService } from '../transacao/transacao.service';
+import { hojeNoBrasil, inicioDoDia } from '../common/datas';
 import {
   competenciaDe,
   dataNaCompetencia,

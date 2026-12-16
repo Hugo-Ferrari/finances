@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ContaService } from './conta.service';
 import { ContaController } from './conta.controller';
 import { ContaRepository } from './conta.repository';
-import { PrismaModule } from 'src/prisma/prisma.module';
+import { PrismaModule } from '../prisma/prisma.module';
 
 @Module({
   controllers: [ContaController],
