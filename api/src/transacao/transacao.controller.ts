@@ -14,7 +14,7 @@ import type { Request } from 'express';
 import { TransacaoService } from './transacao.service';
 import { createTransacaoDto } from './dto/createTransacaoDto';
 import { updateTransacaoDto } from './dto/updateTransacaoDto';
-import { fimDoDia, inicioDoDia } from 'src/common/datas';
+import { fimDoDia, inicioDoDia } from '../common/datas';
 
 type AuthenticatedRequest = Request & {
   user: { id: number };

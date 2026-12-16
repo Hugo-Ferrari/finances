@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from 'src/prisma/prisma.service';
-import { hojeNoBrasil, inicioDoDia, fimDoDia } from 'src/common/datas';
+import { PrismaService } from '../prisma/prisma.service';
+import { hojeNoBrasil, inicioDoDia, fimDoDia } from '../common/datas';
 import {
   competenciaDe,
   ocorrenciasEntre,

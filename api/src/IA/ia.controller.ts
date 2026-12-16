@@ -8,7 +8,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { ThrottlerPorContaGuard } from 'src/common/guards/throttler-por-conta.guard';
+import { ThrottlerPorContaGuard } from '../common/guards/throttler-por-conta.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
 

@@ -7,7 +7,7 @@ import {
   IsString,
 } from 'class-validator';
 
-import { TipoTransacao } from 'src/generated/prisma/client.ts/enums';
+import { TipoTransacao } from '../../generated/prisma/client.ts/enums';
 
 export class createTransacaoDto {
   @IsPositive()

@@ -12,7 +12,7 @@ import { UsuarioService } from './usuario.service';
 import { createUsuarioDto } from './dto/createUsuario.DTO';
 import { UpdateUsuarioDto } from './dto/updateUsuarioDto';
 import { ExcluirUsuarioDto } from './dto/excluirUsuarioDto';
-import { Public } from 'src/common/decorators/public.decorator';
+import { Public } from '../common/decorators/public.decorator';
 
 type AuthenticatedRequest = Request & {
   user: { id: number };

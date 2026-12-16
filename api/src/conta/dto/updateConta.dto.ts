@@ -1,5 +1,5 @@
 import { IsEnum, IsOptional, IsString } from 'class-validator';
-import { Tipo } from 'src/generated/prisma/client.ts/enums';
+import { Tipo } from '../../generated/prisma/client.ts/enums';
 
 export class UpdateContaDto {
   @IsString()

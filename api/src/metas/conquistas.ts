@@ -13,7 +13,7 @@ import {
   somarCompetencia,
   ultimaCompetencia,
   diasEntre,
-} from 'src/planejamento/calendario';
+} from '../planejamento/calendario';
 import {
   CaixinhaMeta,
   EntradaMetas,

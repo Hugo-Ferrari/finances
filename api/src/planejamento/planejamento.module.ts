@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from 'src/prisma/prisma.module';
-import { TransacaoModule } from 'src/transacao/transacao.module';
+import { PrismaModule } from '../prisma/prisma.module';
+import { TransacaoModule } from '../transacao/transacao.module';
 import {
   ParcelamentoController,
   PlanejamentoController,

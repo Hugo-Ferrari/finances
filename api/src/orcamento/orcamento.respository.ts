@@ -1,4 +1,4 @@
-import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaService } from '../prisma/prisma.service';
 import { CreateOrcamento, UpdateOrcamento } from './dto/orcamentoDto';
 import { Injectable, NotFoundException } from '@nestjs/common';
 @Injectable()

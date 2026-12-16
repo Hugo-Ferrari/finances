@@ -4,7 +4,7 @@ import {
   IaService,
   TEMPO_LIMITE_GEMINI_MS,
 } from './ia.service';
-import { hojeNoBrasil } from 'src/common/datas';
+import { hojeNoBrasil } from '../common/datas';
 
 // Simula o cliente do Gemini: cada teste define o que generateContent devolve.
 const generateContent = jest.fn();

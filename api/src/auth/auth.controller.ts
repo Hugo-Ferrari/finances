@@ -1,11 +1,11 @@
 import { Request, Response, CookieOptions } from 'express';
 import { Body, Controller, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { ThrottlerPorContaGuard } from 'src/common/guards/throttler-por-conta.guard';
+import { ThrottlerPorContaGuard } from '../common/guards/throttler-por-conta.guard';
 
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/loginDto';
-import { Public } from 'src/common/decorators/public.decorator';
+import { Public } from '../common/decorators/public.decorator';
 
 // secure segue o protocolo real da requisição (HTTPS no Render, atrás de
 // proxy com trust proxy; HTTP só no ambiente local).
