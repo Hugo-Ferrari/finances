@@ -10,7 +10,7 @@ const withSerwist = withSerwistInit({
 });
 
 const BACKEND_URL =
-  process.env.BACKEND_URL ?? "https://finances-koqv.onrender.com";
+  process.env.BACKEND_URL ?? "https://finances-qddd.vercel.app";
 
 const nextConfig = {
   env: {
