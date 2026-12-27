@@ -1,3 +1,4 @@
+import InputMoeda from "@/app/components/ui/InputMoeda";
 import { formatarNomeCategoria } from "@/app/lib/financas";
 import { listarCategoria } from "@/app/services/categoria.service";
 import { listarConta } from "@/app/services/conta.service";
@@ -81,14 +82,11 @@ function ConfigurarTransacao({ formulario, alterar, dataEstimada }: ConfigurarTr
         </label>
         <div className="form-input-group">
           <span className="mr-2 text-sm font-bold text-muted">R$</span>
-          <input
+          <InputMoeda
             id="ia-valor"
-            type="text"
-            inputMode="decimal"
-            placeholder="0,00"
-            value={formulario.valor}
-            onChange={(e) => alterar("valor", e.target.value)}
-            className="form-input-control num font-bold"
+            valor={formulario.valor}
+            onChange={(valor) => alterar("valor", valor)}
+            className="num font-bold"
           />
         </div>
       </div>

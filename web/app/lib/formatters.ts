@@ -6,6 +6,14 @@ export function formatarMoeda(valor: number | string): string {
   }).format(Number(valor));
 }
 
+/** Máscara de dinheiro: os dois últimos dígitos são os centavos ("1234" → "12,34"). */
+export function formatarDigitosMoeda(texto: string): string {
+  // 11 dígitos = até 999.999.999,99
+  const digitos = texto.replace(/\D/g, "").replace(/^0+/, "").slice(0, 11).padStart(3, "0");
+  const reais = digitos.slice(0, -2).replace(/\B(?=(\d{3})+$)/g, ".");
+  return `${reais},${digitos.slice(-2)}`;
+}
+
 /** Formata data para exibição no padrão brasileiro */
 export function formatarData(data: string | Date): string {
   const d = typeof data === "string" ? new Date(`${data.slice(0, 10)}T00:00:00`) : data;
