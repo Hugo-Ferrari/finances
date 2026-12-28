@@ -81,7 +81,12 @@ export default function CardEconomia({
               <p className="num mt-1 text-sm font-bold sm:text-lg">{formatarMoeda(resumo.economia)}</p>
             </div>
           </div>
-          <p className="mt-3 text-xs text-white/50">Valores de {nomeMes.toLowerCase()}</p>
+          <p className="mt-3 text-xs text-white/50">
+            Valores de {nomeMes.toLowerCase()} ·{" "}
+            <Link href="/resumo" className="font-semibold text-white/80 hover:underline">
+              ver resumo do mês
+            </Link>
+          </p>
         </div>
 
         <div className="rounded-2xl bg-white/6 p-5 ring-1 ring-white/10">
@@ -96,7 +101,7 @@ export default function CardEconomia({
             </div>
             <span
               className={`rounded-full px-3 py-1 text-xs font-bold ${
-                atingiuMeta ? "bg-secondary text-primary" : "bg-white/10 text-white/80"
+                atingiuMeta ? "bg-secondary text-tinta" : "bg-white/10 text-white/80"
               }`}
             >
               Meta {Math.round(meta * 100)}%

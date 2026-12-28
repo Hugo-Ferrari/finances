@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, ScanText } from "lucide-react";
 
 import PageHeader from "@/app/components/ui/PageHeader";
 import SkeletonCard from "@/app/components/ui/Skeleton";
@@ -137,8 +137,8 @@ function Page() {
         subtitle="Acompanhe quanto entra, quanto sai e quanto você está guardando."
         actions={
           <>
-            <Link href="/ia" className="btn btn-ghost">
-              <Sparkles size={16} /> Ler comprovante
+            <Link href="/comprovante" className="btn btn-ghost">
+              <ScanText size={16} /> Ler comprovante
             </Link>
             <ExportarPlanilha />
             <Link href="/novaTransacao" className="btn btn-primary">

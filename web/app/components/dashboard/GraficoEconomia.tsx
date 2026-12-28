@@ -7,8 +7,8 @@ import { nomeDoMes, PontoMensal } from "@/app/lib/financas";
 import { ResumoMetas } from "@/app/types/metas";
 
 const ALTURA = 170;
-const LISTRAS = "repeating-linear-gradient(135deg, var(--accent) 0 4px, color-mix(in srgb, var(--accent) 45%, white) 4px 8px)";
-const FRACO = "color-mix(in srgb, var(--accent) 38%, white)";
+const LISTRAS = "repeating-linear-gradient(135deg, var(--accent) 0 4px, color-mix(in srgb, var(--accent) 45%, var(--surface)) 4px 8px)";
+const FRACO = "color-mix(in srgb, var(--accent) 38%, var(--surface))";
 const moedaCheia = (v: number) => (v < 0 ? "− " : "") + "R$ " + Math.abs(Math.round(v)).toLocaleString("pt-BR");
 
 /** Quanto sobrou por mês comparado com a meta, com o detalhe do mês escolhido. */

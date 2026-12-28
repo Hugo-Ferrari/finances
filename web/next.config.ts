@@ -7,6 +7,8 @@ const withSerwist = withSerwistInit({
   // o envio da fila offline (transação duplicada) e fazia a tela "piscar".
   // A sincronização é feita pelo useOfflineSync.
   reloadOnOnline: false,
+  // O leitor de prints tem vários MB: só baixa quando a pessoa usa.
+  globPublicPatterns: ["icons/**/*"],
 });
 
 const BACKEND_URL =
@@ -16,6 +18,10 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_API_MODE:
       process.env.VERCEL === "1" ? "same-origin" : "direct",
+  },
+  async redirects() {
+    // Endereço antigo da leitura de comprovantes.
+    return [{ source: "/ia", destination: "/comprovante", permanent: false }];
   },
   async rewrites() {
     return [

@@ -3,11 +3,13 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import AuthInitializer from "./components/AuthInitializer";
 import { AUTOR } from "./lib/sobre";
+import { SCRIPT_TEMA } from "./lib/tema-script";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#f3f6f5",
 };
 
 export const metadata: Metadata = {
@@ -37,7 +39,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={`${manrope.variable} ${inter.variable}`}>
+    <html lang="pt-BR" className={`${manrope.variable} ${inter.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_TEMA }} />
+      </head>
       <body>
         <AuthInitializer>{children}</AuthInitializer>
       </body>

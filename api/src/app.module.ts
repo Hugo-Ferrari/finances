@@ -10,10 +10,12 @@ import { AuthModule } from './auth/auth.module';
 import { APP_GUARD, Reflector } from '@nestjs/core';
 import { JwtGuard } from './auth/guards/jwt-auth.guard';
 import { OrcamentoModule } from './orcamento/orcamento.module';
-import { IaModule } from './IA/ia.module';
+import { ComprovanteModule } from './comprovante/comprovante.module';
 import { CaixinhaModule } from './caixinha/caixinha.module';
 import { PlanejamentoModule } from './planejamento/planejamento.module';
 import { MetasModule } from './metas/metas.module';
+import { ResumoModule } from './resumo/resumo.module';
+import { NotificacaoModule } from './notificacao/notificacao.module';
 import { ThrottlerModule } from '@nestjs/throttler';
 
 @Module({
@@ -31,10 +33,12 @@ import { ThrottlerModule } from '@nestjs/throttler';
     TransacaoModule,
     AuthModule,
     OrcamentoModule,
-    IaModule,
+    ComprovanteModule,
     CaixinhaModule,
     PlanejamentoModule,
     MetasModule,
+    ResumoModule,
+    NotificacaoModule,
   ],
   controllers: [AppController],
   providers: [

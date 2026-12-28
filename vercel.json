@@ -46,10 +46,6 @@
       "destination": "https://finances-qddd.vercel.app/orcamento/$1"
     },
     {
-      "source": "/ia/(.*)",
-      "destination": "https://finances-qddd.vercel.app/ia/$1"
-    },
-    {
       "source": "/api/(.*)",
       "destination": "https://finances-qddd.vercel.app/api/$1"
     },

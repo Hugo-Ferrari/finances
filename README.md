@@ -27,6 +27,10 @@ O projeto é dividido em dois aplicativos:
 - Dashboard com saldo, contas, gráficos/resumos e transações recentes.
 - Histórico de transações com filtros por período.
 - Exportação de transações para XLSX.
+- Leitura de comprovantes em PDF e print por regras, sem IA, com conferência antes de salvar.
+- Resumo do mês, assinaturas encontradas nos gastos e previsão do ano.
+- Avisos no app e notificações no aparelho.
+- Modo claro, escuro ou automático.
 - Documentação interativa da API com Swagger.
 
 ## Stack
@@ -76,6 +80,8 @@ A API utiliza as seguintes variáveis:
 | `JWT_SECRET`   | Sim         | Chave usada para assinar e validar os tokens JWT.     |
 | `PORT`         | Não         | Porta da API. O padrão é `3001`.                      |
 | `FRONTEND_ORIGINS` | Não     | Origens adicionais para CORS, separadas por vírgula. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Não | Notificações no aparelho. Gere as chaves com `npx web-push generate-vapid-keys`; o subject é um `mailto:`. |
+| `CRON_SECRET` | Não | Protege `GET /notificacao/enviar`, chamada uma vez por dia pelo cron da Vercel. |
 
 Crie `api/.env` com os valores do seu ambiente:
 
@@ -250,6 +256,10 @@ O cliente Axios usa `NEXT_PUBLIC_API_URL` em desenvolvimento/Docker e, na Vercel
 | `/novaCategoria` | Criação de categoria e orçamento.          |
 | `/novaTransacao` | Criação de transação.                      |
 | `/transacoes`    | Histórico, filtros e resumo de transações. |
+| `/comprovante`   | Leitura de comprovantes.                   |
+| `/resumo`        | Resumo do mês.                             |
+| `/assinaturas`   | Assinaturas e previsão do ano.             |
+| `/avisos`        | Avisos.                                    |
 | `/configuracoes` | Configurações e dados do perfil.           |
 
 A rota `/` direciona o usuário para o fluxo de autenticação.
@@ -305,6 +315,29 @@ Todas as rotas abaixo exigem o cookie `access_token`, exceto cadastro e login. O
 
 As datas dos filtros devem ser enviadas em formato aceito pelo construtor `Date`, preferencialmente ISO 8601. O fim do período é ajustado para incluir o dia inteiro.
 
+### Comprovantes
+
+A leitura é feita por regras, sem IA. Quando há dúvida, o campo volta vazio ou listado em `conferir`. Prints são lidos no navegador (Tesseract.js) e só o texto chega à API. Nem o arquivo nem o texto são gravados.
+
+| Método | Rota                 | Descrição                                          |
+| ------ | -------------------- | -------------------------------------------------- |
+| `POST` | `/comprovante/pdf`   | Lê um PDF de até 5 MB (campo `arquivo`).           |
+| `POST` | `/comprovante/texto` | Interpreta as duas leituras de um print (`textos`). |
+
+### Resumo, assinaturas e avisos
+
+| Método | Rota                             | Descrição                                      |
+| ------ | -------------------------------- | ---------------------------------------------- |
+| `GET`  | `/resumo/mes?mes=AAAA-MM`        | Resumo do mês comparado ao anterior.           |
+| `GET`  | `/resumo/assinaturas`            | Cobranças repetidas e previsão do ano.         |
+| `PUT`  | `/resumo/assinaturas`            | Confirma ou ignora uma assinatura.             |
+| `GET`  | `/notificacao`                   | Avisos atuais.                                 |
+| `POST` | `/notificacao/lidas`             | Marca os avisos como lidos.                    |
+| `GET`  | `/notificacao/chave`             | Chave pública para ativar as notificações.     |
+| `POST` | `/notificacao/inscricao`         | Ativa as notificações em um aparelho.          |
+| `POST` | `/notificacao/inscricao/cancelar` | Desativa as notificações em um aparelho.      |
+| `GET`  | `/notificacao/enviar`            | Envio diário (exige `CRON_SECRET`).            |
+
 ### Orçamentos
 
 | Método   | Endpoint         | Descrição                        |
@@ -323,6 +356,9 @@ O schema está em `api/prisma/schema.prisma` e possui as entidades:
 - `Categoria`: nome e usuário proprietário, com unicidade por usuário e nome.
 - `Transacao`: tipo, valor, descrição, data, conta e categoria opcional.
 - `Orcamento`: valor definido para uma categoria de um usuário, com unicidade por usuário e categoria.
+- `Assinatura`: decisão do usuário sobre uma cobrança repetida (confirmada ou ignorada).
+- `Notificacao`: avisos já lidos ou enviados.
+- `InscricaoPush`: aparelhos com notificações ativadas.
 
 Relacionamentos principais:
 

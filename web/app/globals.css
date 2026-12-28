@@ -17,6 +17,14 @@
   --primary-hover:  #081a25;
   --primary-light:  #e4f2ee;
 
+  /* ── Fundos com texto branco: não clareiam no modo escuro ─── */
+  --primary-solido: var(--primary);
+  --accent-solido:  var(--accent);
+  --income-solido:  var(--income);
+  --expense-solido: var(--expense);
+  --tinta:          #0c2230; /* texto sobre o verde-menta, nos dois temas */
+  --nav-fundo:      rgba(255, 255, 255, 0.97);
+
   /* ── Destaques (verde-esmeralda = dinheiro guardado) ─────── */
   --secondary:      #9ff0d3;
   --accent:         #0b9b78;
@@ -42,6 +50,8 @@
   --chart-5: #ef5a6f;
   --chart-6: #06b6d4;
   --chart-7: #94a3b8;
+  --chart-saidas: #0d5c7d;
+  --chart-economia: #52cfa6;
 
   /* ── Texto ───────────────────────────────────────────────── */
   --foreground:     #0f1d26;
@@ -75,6 +85,60 @@
   --z-toast:    60;
 }
 
+/* ── Modo escuro ─────────────────────────────────────────────
+   data-tema é definido em app/lib/tema.ts antes de a página aparecer. */
+:root[data-tema="claro"] { color-scheme: light; }
+
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --background:     #0b1419;
+  --surface:        #121e25;
+  --surface-dim:    #1d2c35;
+  --surface-hover:  #17252d;
+
+  --primary:        #e8f3f0;
+  --primary-hover:  #1d5265;
+  --primary-light:  #17332f;
+  --primary-solido: #17475a;
+
+  --accent:         #35c9a0;
+  --accent-light:   #10322b;
+  --accent-solido:  #0a8265;
+
+  --income:         #46cf8b;
+  --income-light:   #11301f;
+  --income-muted:   #22694a;
+  --income-solido:  #14804e;
+
+  --expense:        #ff8389;
+  --expense-light:  #3a1a1e;
+  --expense-muted:  #7d353b;
+  --expense-solido: #c4353e;
+
+  --warning:        #f0b454;
+  --warning-light:  #35270f;
+
+  --chart-1: #22b48e;
+  --chart-2: #6aa5ff;
+  --chart-4: #a98bfb;
+  --chart-5: #f97b8d;
+  --chart-saidas:   #5aa9d6;
+  --chart-economia: #a6f0d6;
+
+  --foreground:     #dfe9e6;
+  --muted:          #9db0b5;
+  --muted-light:    #7d9198;
+
+  --border:         #263841;
+  --border-focus:   #35c9a0;
+  --shadow-xs:      0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm:      0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md:      0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg:      0 16px 48px rgba(0, 0, 0, 0.55);
+  --nav-fundo:      rgba(18, 30, 37, 0.97);
+}
+
 /* ── Mapeamento Tailwind v4 ──────────────────────────────── */
 @theme inline {
   --color-background:     var(--background);
@@ -106,6 +170,13 @@
   --color-muted-light:    var(--muted-light);
 
   --color-border:         var(--border);
+  --color-tinta:          var(--tinta);
+
+  /* bg-* usa a versão sólida; text-* e border-* continuam com a cor do tema. */
+  --background-color-primary: var(--primary-solido);
+  --background-color-accent:  var(--accent-solido);
+  --background-color-income:  var(--income-solido);
+  --background-color-expense: var(--expense-solido);
 }
 
 /* ============================================================
@@ -269,6 +340,22 @@ button {
 .nivel-texto[data-nivel="prata"]    { color: #56677d; }
 .nivel-texto[data-nivel="ouro"]     { color: #a97a06; }
 .nivel-texto[data-nivel="diamante"] { color: #1b74a3; }
+
+:root[data-tema="escuro"] {
+  .medalha[data-nivel="bronze"]   { background: #38271a; color: #e0a878; box-shadow: inset 0 0 0 1px #5c4029; }
+  .medalha[data-nivel="prata"]    { background: #26313c; color: #b9c7d6; box-shadow: inset 0 0 0 1px #3f4e5d; }
+  .medalha[data-nivel="ouro"]     { background: #362c10; color: #ecc452; box-shadow: inset 0 0 0 1px #5f4e1c; }
+  .medalha[data-nivel="diamante"] { background: #12303f; color: #7cc8ee; box-shadow: inset 0 0 0 1px #235068; }
+  .medalha[data-bloqueada="true"] { background: var(--surface-dim); color: var(--muted-light); box-shadow: none; }
+  .nivel-texto[data-nivel="bronze"]   { color: #e0a878; }
+  .nivel-texto[data-nivel="prata"]    { color: #b9c7d6; }
+  .nivel-texto[data-nivel="ouro"]     { color: #ecc452; }
+  .nivel-texto[data-nivel="diamante"] { color: #7cc8ee; }
+
+  /* Tooltip e legendas do MUI vêm com cores do tema claro dele. */
+  .MuiChartsTooltip-paper { background: var(--surface); color: var(--foreground); }
+  .MuiChartsLegend-label { color: var(--muted); }
+}
 
 @keyframes pop-in {
   0%   { opacity: 0; transform: scale(0.6); }
@@ -456,6 +543,12 @@ button {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--expense) 15%, transparent);
 }
 
+/* Campo lido do comprovante com dúvida ou em branco. */
+.campo-conferir {
+  border-color: var(--warning);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 22%, transparent);
+}
+
 .form-input::placeholder {
   color: var(--muted-light);
 }
@@ -557,7 +650,7 @@ input[type="checkbox"] {
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: var(--primary-solido);
   color: #fff;
   box-shadow: var(--shadow-xs);
 }
@@ -580,7 +673,7 @@ input[type="checkbox"] {
 }
 
 .btn-danger {
-  background: var(--expense);
+  background: var(--expense-solido);
   color: #fff;
 }
 
@@ -685,7 +778,7 @@ input[type="checkbox"] {
   display: flex;
   flex-direction: column;
   border-right: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.97);
+  background: var(--nav-fundo);
   backdrop-filter: blur(12px);
   padding: 0.875rem;
   box-shadow: 4px 0 32px rgba(20, 22, 41, 0.04);
@@ -757,8 +850,8 @@ input[type="checkbox"] {
     display: none;
   }
 
-  .site-nav-list a span,
-  .site-nav-list button span {
+  .site-nav-list a > span:not(.nav-icone),
+  .site-nav-list button > span:not(.nav-icone) {
     display: none;
   }
 

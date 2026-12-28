@@ -1,5 +1,6 @@
 import { AuthLogin, CreateUsuario, UpdateUsuario, Usuario } from "./../types/auth";
 import api from "./api";
+import { desativarPush } from "./push.service";
 
 export const login = async (
   data: AuthLogin,
@@ -9,6 +10,8 @@ export const login = async (
 };
 
 export const encerrarSessao = async () => {
+  // Antes de sair, porque cancelar exige a sessão. Se falhar, sai do mesmo jeito.
+  await desativarPush().catch(() => undefined);
   await api.post("/auth/logout");
 };
 

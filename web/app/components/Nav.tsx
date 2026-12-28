@@ -2,14 +2,17 @@
 
 import {
   ArrowLeftRight,
-  Bot,
+  Bell,
   CalendarClock,
+  FileBarChart,
   Landmark,
   LayoutGrid,
   LogOut,
   LucideIcon,
   MoreHorizontal,
   PiggyBank,
+  Repeat,
+  ScanText,
   Settings,
   Tags,
   Trophy,
@@ -22,6 +25,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAuthStore } from "../store/auth.store";
+import { useAvisosStore } from "../store/avisos.store";
 import { encerrarSessao } from "../services/auth.service";
 
 type NavItemDef = {
@@ -43,10 +47,27 @@ const NAV_ITEMS: NavItemDef[] = [
   { id: "metas",      label: "Metas",        icon: Trophy,        href: "/metas" },
   { id: "transacoes", label: "Transações",   icon: ArrowLeftRight, href: "/transacoes", rotasExtras: ["/novaTransacao"] },
   { id: "categorias", label: "Categorias",   icon: Tags,          href: "/categorias", rotasExtras: ["/novaCategoria"] },
-  { id: "ia",         label: "IA",           icon: Bot,           href: "/ia", noMenuMais: true },
+  { id: "resumo",     label: "Resumo do mês", icon: FileBarChart, href: "/resumo", noMenuMais: true },
+  { id: "assinaturas", label: "Assinaturas", icon: Repeat,        href: "/assinaturas", noMenuMais: true },
+  { id: "comprovante", label: "Ler comprovante", icon: ScanText,  href: "/comprovante", noMenuMais: true },
+  { id: "avisos",     label: "Avisos",       icon: Bell,          href: "/avisos", noMenuMais: true },
 ];
 
-const ROTAS_MENU_MAIS = ["/ia", "/configuracoes"];
+const ITENS_MENU_MAIS: NavItemDef[] = [
+  ...NAV_ITEMS.filter((item) => item.noMenuMais),
+  { id: "configuracoes", label: "Configurações", icon: Settings, href: "/configuracoes" },
+];
+
+/** Bolinha de avisos não lidos. */
+function Bolinha({ quantidade }: { quantidade: number }) {
+  if (!quantidade) return null;
+  return (
+    <i
+      className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-expense ring-2 ring-surface"
+      aria-hidden="true"
+    />
+  );
+}
 
 function estaAtivo(item: NavItemDef, pathname: string) {
   return [item.href, ...(item.rotasExtras ?? [])].some(
@@ -58,17 +79,18 @@ interface NavLinkProps {
   item: NavItemDef;
   isActive: boolean;
   expanded: boolean;
+  naoLidos: number;
   className?: string;
 }
 
-function NavLink({ item, isActive, expanded, className }: NavLinkProps) {
+function NavLink({ item, isActive, expanded, naoLidos, className }: NavLinkProps) {
   const Icon = item.icon;
   return (
     <li className={className}>
       <Link
         href={item.href}
         aria-current={isActive ? "page" : undefined}
-        aria-label={item.label}
+        aria-label={naoLidos ? `${item.label}, ${naoLidos} não lidos` : item.label}
         title={item.label}
         className={[
           "flex h-11 items-center rounded-xl text-sm transition-all duration-200",
@@ -78,7 +100,10 @@ function NavLink({ item, isActive, expanded, className }: NavLinkProps) {
             : "text-muted hover:bg-accent-light hover:text-accent",
         ].join(" ")}
       >
-        <Icon size={20} strokeWidth={isActive ? 2.5 : 2} className="shrink-0" />
+        <span className="nav-icone relative shrink-0">
+          <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
+          <Bolinha quantidade={naoLidos} />
+        </span>
         <span
           className={[
             "font-medium whitespace-nowrap overflow-hidden transition-all duration-300",
@@ -93,14 +118,15 @@ function NavLink({ item, isActive, expanded, className }: NavLinkProps) {
 }
 
 interface MenuMaisProps {
+  naoLidos: number;
   ativo: boolean;
   saindo: boolean;
   erroAoSair: boolean;
   onSair: () => void;
 }
 
-/** Celular: itens que não cabem na barra inferior (IA, Configurações e Sair). */
-function MenuMais({ ativo, saindo, erroAoSair, onSair }: MenuMaisProps) {
+/** Celular: itens que não cabem na barra inferior. */
+function MenuMais({ naoLidos, ativo, saindo, erroAoSair, onSair }: MenuMaisProps) {
   const [aberto, setAberto] = useState(false);
   const pathname = usePathname();
   const fechar = () => setAberto(false);
@@ -119,7 +145,7 @@ function MenuMais({ ativo, saindo, erroAoSair, onSair }: MenuMaisProps) {
     <>
       <button
         type="button"
-        aria-label="Mais opções"
+        aria-label={naoLidos ? `Mais opções, ${naoLidos} avisos não lidos` : "Mais opções"}
         aria-expanded={aberto}
         aria-haspopup="menu"
         onClick={() => setAberto((v) => !v)}
@@ -130,7 +156,10 @@ function MenuMais({ ativo, saindo, erroAoSair, onSair }: MenuMaisProps) {
             : "text-muted hover:bg-accent-light hover:text-accent",
         ].join(" ")}
       >
-        <MoreHorizontal size={20} strokeWidth={ativo ? 2.5 : 2} />
+        <span className="nav-icone relative">
+          <MoreHorizontal size={20} strokeWidth={ativo ? 2.5 : 2} />
+          <Bolinha quantidade={naoLidos} />
+        </span>
       </button>
 
       {aberto &&
@@ -142,24 +171,25 @@ function MenuMais({ ativo, saindo, erroAoSair, onSair }: MenuMaisProps) {
               className="menu-mais"
               onClick={(e) => e.stopPropagation()}
             >
-              <Link
-                role="menuitem"
-                href="/ia"
-                onClick={fechar}
-                aria-current={pathname === "/ia" ? "page" : undefined}
-                className={`${classeItem} ${pathname === "/ia" ? "bg-accent-light text-accent" : "text-foreground hover:bg-surface-hover"}`}
-              >
-                <Bot size={19} /> Ler comprovante
-              </Link>
-              <Link
-                role="menuitem"
-                href="/configuracoes"
-                onClick={fechar}
-                aria-current={pathname === "/configuracoes" ? "page" : undefined}
-                className={`${classeItem} ${pathname === "/configuracoes" ? "bg-accent-light text-accent" : "text-foreground hover:bg-surface-hover"}`}
-              >
-                <Settings size={19} /> Configurações
-              </Link>
+              {ITENS_MENU_MAIS.map((item) => {
+                const Icone = item.icon;
+                const atual = estaAtivo(item, pathname);
+                return (
+                  <Link
+                    key={item.id}
+                    role="menuitem"
+                    href={item.href}
+                    onClick={fechar}
+                    aria-current={atual ? "page" : undefined}
+                    className={`${classeItem} ${atual ? "bg-accent-light text-accent" : "text-foreground hover:bg-surface-hover"}`}
+                  >
+                    <Icone size={19} /> {item.label}
+                    {item.id === "avisos" && naoLidos > 0 && (
+                      <span className="badge ml-auto bg-expense text-white">{naoLidos}</span>
+                    )}
+                  </Link>
+                );
+              })}
               <div className="my-1 border-t border-border" />
               {erroAoSair && (
                 <p role="alert" className="px-3 py-1 text-xs text-expense">
@@ -193,6 +223,12 @@ function NavBar() {
   const pathname = usePathname();
   const router = useRouter();
   const logout = useAuthStore((state) => state.logout);
+  const naoLidos = useAvisosStore((state) => state.naoLidos);
+  const atualizarAvisos = useAvisosStore((state) => state.atualizar);
+
+  useEffect(() => {
+    atualizarAvisos();
+  }, [atualizarAvisos]);
 
   async function handleLogout() {
     setLogoutLoading(true);
@@ -255,13 +291,15 @@ function NavBar() {
             key={item.id}
             item={item}
             isActive={estaAtivo(item, pathname)}
+            naoLidos={item.id === "avisos" ? naoLidos : 0}
             expanded={expanded}
             className={item.noMenuMais ? "so-desktop" : undefined}
           />
         ))}
         <li className="sm:hidden">
           <MenuMais
-            ativo={ROTAS_MENU_MAIS.includes(pathname)}
+            naoLidos={naoLidos}
+            ativo={ITENS_MENU_MAIS.some((item) => estaAtivo(item, pathname))}
             saindo={logoutLoading}
             erroAoSair={logoutError}
             onSair={handleLogout}

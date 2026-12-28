@@ -18,5 +18,6 @@ import { ParcelamentoService } from './parcelamento.service';
     ParcelamentoController,
   ],
   providers: [PlanejamentoService, RecorrenteService, ParcelamentoService],
+  exports: [PlanejamentoService],
 })
 export class PlanejamentoModule {}

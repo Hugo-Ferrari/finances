@@ -18,7 +18,7 @@ const moedaCurta = (valor: number) =>
   }).format(valor);
 
 // Tons da marca: esmeralda, azul-petróleo e menta (testados para daltonismo).
-const CORES = { entradas: "#0b9b78", saidas: "#0d5c7d", economia: "#52cfa6" };
+const CORES = { entradas: "var(--chart-1)", saidas: "var(--chart-saidas)", economia: "var(--chart-economia)" };
 
 /** Entradas, saídas e o que sobrou em cada um dos últimos meses. */
 export default function FluxoCaixa({ serie }: { serie: PontoMensal[] }) {

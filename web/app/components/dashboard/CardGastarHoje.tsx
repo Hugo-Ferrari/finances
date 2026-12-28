@@ -26,7 +26,7 @@ export default function CardGastarHoje({ dados }: { dados: GastarHoje }) {
   return (
     <section
       className="card relative flex flex-col gap-4 border-2 p-6"
-      style={{ borderColor: cor, background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-light) 55%, white) 0%, var(--surface) 55%)" }}
+      style={{ borderColor: cor, background: "linear-gradient(180deg, color-mix(in srgb, var(--accent-light) 55%, var(--surface)) 0%, var(--surface) 55%)" }}
       aria-label="Quanto posso gastar hoje"
     >
       <div>

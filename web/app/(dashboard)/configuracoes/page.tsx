@@ -16,6 +16,8 @@ import { useRouter } from "next/navigation";
 import PageHeader from "@/app/components/ui/PageHeader";
 import { useAuthStore } from "@/app/store/auth.store";
 import ExcluirConta from "@/app/components/configuracoes/ExcluirConta";
+import EscolherTema from "@/app/components/configuracoes/EscolherTema";
+import AtivarNotificacoes from "@/app/components/configuracoes/AtivarNotificacoes";
 import Autoria from "@/app/components/Autoria";
 
 type Perfil = {
@@ -25,7 +27,6 @@ type Perfil = {
 };
 
 const preferenciasPadrao = {
-  notificacoes: true,
   resumoDashboard: true,
 };
 
@@ -206,27 +207,8 @@ function Page() {
           </div>
 
           <div className="flex flex-col gap-4">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={preferencias.notificacoes}
-              onClick={() => atualizarPreferencia("notificacoes")}
-              className="flex items-center justify-between gap-4 rounded-xl border border-border p-4 text-left transition hover:border-accent"
-            >
-              <span>
-                <strong className="block text-sm text-foreground">
-                  Notificações
-                </strong>
-                <span className="mt-1 block text-xs leading-5 text-muted">
-                  Receber avisos importantes da sua conta
-                </span>
-              </span>
-              <span
-                className={`flex h-6 w-11 shrink-0 items-center rounded-full p-1 transition ${preferencias.notificacoes ? "justify-end bg-primary" : "justify-start bg-surface-dim"}`}
-              >
-                <span className="h-4 w-4 rounded-full bg-white" />
-              </span>
-            </button>
+            <EscolherTema />
+            <AtivarNotificacoes />
 
             <button
               type="button"

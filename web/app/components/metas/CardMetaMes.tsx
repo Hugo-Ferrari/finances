@@ -5,7 +5,7 @@ import { nomeDoMes } from "@/app/lib/financas";
 import { MesAtual, StatusMes } from "@/app/types/metas";
 
 const STATUS: Record<StatusMes, { selo: string; titulo: string; cor: string }> = {
-  NO_RITMO: { selo: "No ritmo", titulo: "Meta no caminho", cor: "bg-secondary text-primary" },
+  NO_RITMO: { selo: "No ritmo", titulo: "Meta no caminho", cor: "bg-secondary text-tinta" },
   PERTO: { selo: "Quase lá", titulo: "Falta pouco", cor: "bg-amber-200 text-amber-900" },
   EM_RISCO: { selo: "Em risco", titulo: "Meta em risco", cor: "bg-rose-200 text-rose-900" },
   NEGATIVO: { selo: "No vermelho", titulo: "Gastos acima do que entra", cor: "bg-rose-200 text-rose-900" },
@@ -38,7 +38,7 @@ export default function CardMetaMes({ mes, metaPercentual }: { mes: MesAtual; me
   const percentual = Math.round(mes.progresso * 100);
   const bateu = mes.metaValor > 0 && mes.guardado >= mes.metaValor - 0.005;
   const status = bateu
-    ? { selo: "Batida", titulo: "Meta do mês guardada", cor: "bg-secondary text-primary" }
+    ? { selo: "Batida", titulo: "Meta do mês guardada", cor: "bg-secondary text-tinta" }
     : STATUS[mes.status];
   const texto = bateu
     ? `Você já guardou ${formatarMoeda(mes.guardado)} nas caixinhas este mês. O que guardar a mais é bônus.`
@@ -93,7 +93,7 @@ export default function CardMetaMes({ mes, metaPercentual }: { mes: MesAtual; me
                 {` Pela projeção, o mês fecha com ${formatarMoeda(mes.projecao)} sobrando`}
                 {mes.aguardandoRenda ? `, contando com ${formatarMoeda(mes.entradasPendentes)} que ainda vão entrar.` : "."}
               </p>
-              <Link href="/caixinhas" className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1.5 text-xs font-bold text-primary hover:opacity-90">
+              <Link href="/caixinhas" className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-secondary px-3.5 py-1.5 text-xs font-bold text-tinta hover:opacity-90">
                 <PiggyBank size={14} /> Guardar agora
               </Link>
             </div>

@@ -1,3 +1,4 @@
+/// <reference lib="webworker" />
 import { defaultCache } from "@serwist/next/worker";
 
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
@@ -41,3 +42,37 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+self.addEventListener("push", (event) => {
+  let aviso = { titulo: "FinLogic", texto: "Você tem um aviso novo.", href: "/avisos" };
+  try {
+    aviso = { ...aviso, ...event.data?.json() };
+  } catch {
+    // Mensagem fora do formato: mostra o texto padrão.
+  }
+  event.waitUntil(
+    self.registration.showNotification(aviso.titulo, {
+      body: aviso.texto,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192-maskable.png",
+      tag: "finlogic-avisos",
+      data: { href: aviso.href },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const href = String(event.notification.data?.href ?? "/avisos");
+  const destino = new URL(href, self.location.origin);
+  // Só abre páginas do próprio FinLogic.
+  const url = destino.origin === self.location.origin ? destino.href : `${self.location.origin}/avisos`;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window" }).then(async (janelas) => {
+      const aberta = janelas[0];
+      if (!aberta) return self.clients.openWindow(url);
+      await aberta.focus();
+      return aberta.navigate(url);
+    }),
+  );
+});

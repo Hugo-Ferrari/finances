@@ -131,7 +131,7 @@ function Page() {
                 : `Se resgatar hoje: ${formatarMoeda(caixinha.liquido)} (IR estimado ${formatarMoeda(caixinha.imposto)})`}
             </p>
             <div className="mt-6 grid grid-cols-3 gap-2">
-              <button type="button" onClick={() => setAcao({ tipo: "movimento", movimento: "DEPOSITO" })} className="btn h-11 bg-secondary px-3 text-primary hover:brightness-95">
+              <button type="button" onClick={() => setAcao({ tipo: "movimento", movimento: "DEPOSITO" })} className="btn h-11 bg-secondary px-3 text-tinta hover:brightness-95">
                 <ArrowUpRight size={16} /> Guardar
               </button>
               <button type="button" onClick={() => setAcao({ tipo: "movimento", movimento: "RETIRADA" })} className="btn h-11 bg-white/10 px-3 text-white ring-1 ring-white/20 hover:bg-white/15">

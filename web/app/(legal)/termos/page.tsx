@@ -30,13 +30,13 @@ export default function TermosPage() {
       <h2>3. O que o FinLogic faz</h2>
       <p>
         O FinLogic é gratuito e serve para você registrar e acompanhar suas contas, transações,
-        categorias, orçamentos, caixinhas e planejamento, e para ler comprovantes com ajuda de
-        inteligência artificial.
+        categorias, orçamentos, caixinhas e planejamento, e para ler comprovantes
+        automaticamente.
       </p>
       <p>
         <strong>O FinLogic não é banco nem instituição financeira.</strong> Ele não movimenta
         dinheiro, não acessa sua conta bancária e não dá recomendação de investimento.
-        Valores como rendimento de caixinhas e &quot;quanto posso gastar hoje&quot; são
+        Valores como rendimento de caixinhas e &quot;quanto posso gastar hoje&quot; e previsão do ano são
         estimativas feitas a partir do que você registrou e servem só como apoio.
       </p>
 
@@ -56,10 +56,10 @@ export default function TermosPage() {
         <li>Usar o FinLogic para qualquer atividade ilegal.</li>
       </ul>
 
-      <h2>6. Leitura de comprovantes com IA</h2>
+      <h2>6. Leitura de comprovantes</h2>
       <p>
-        A leitura automática pode errar. Confira valor, data e categoria antes de salvar. Para
-        fazer a leitura, o arquivo pode ser enviado ao Google Gemini, como explicado na{" "}
+        A leitura automática pode errar. Confira valor, data e categoria antes de salvar. O
+        arquivo não é guardado, como explicado na{" "}
         <Link href="/privacidade">Política de Privacidade</Link>.
       </p>
 

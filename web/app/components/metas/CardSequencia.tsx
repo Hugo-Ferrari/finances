@@ -32,7 +32,7 @@ export default function CardSequencia({ sequencia, historico, mesAtual }: CardSe
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <span
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${ativa ? "bg-orange-100 text-orange-500" : "bg-surface-dim text-muted-light"}`}
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${ativa ? "bg-orange-500/15 text-orange-500" : "bg-surface-dim text-muted-light"}`}
           >
             <Flame size={24} className={ativa ? "fill-orange-400/40" : ""} />
           </span>

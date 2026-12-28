@@ -192,7 +192,7 @@ function BlocoConta({
               <div
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
                   confirmandoExclusao
-                    ? "bg-red-500/10 text-red-500"
+                    ? "bg-expense-light text-expense"
                     : "bg-primary-light text-primary"
                 }`}
               >
@@ -283,7 +283,7 @@ function BlocoConta({
             )}
 
             {erro && (
-              <div className="mt-4 rounded-xl bg-red-500/10 p-3 text-sm font-medium text-red-600 border border-red-500/20" role="alert">
+              <div className="mt-4 rounded-xl bg-expense-light p-3 text-sm font-medium text-expense border border-expense/30" role="alert">
                 {erro}
               </div>
             )}
@@ -323,7 +323,7 @@ function BlocoConta({
                       setConfirmandoExclusao(true);
                     }}
                     disabled={salvando}
-                    className="rounded-xl border border-red-500/30 px-4 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-500/10 disabled:opacity-50"
+                    className="rounded-xl border border-expense/30 px-4 py-2.5 text-sm font-semibold text-expense transition-colors hover:bg-expense-light disabled:opacity-50"
                   >
                     Excluir conta
                   </button>

@@ -56,7 +56,7 @@ function Page() {
               Crie uma caixinha com o valor que você tem aplicado e quanto ele rende. O saldo vai
               aumentando todo dia, como no banco, e você vê quanto vai ter daqui a meses ou anos.
             </p>
-            <Link href="/caixinhas/nova" className="btn mt-6 bg-secondary text-primary hover:brightness-95">
+            <Link href="/caixinhas/nova" className="btn mt-6 bg-secondary text-tinta hover:brightness-95">
               <Plus size={17} /> Criar minha primeira caixinha
             </Link>
           </div>

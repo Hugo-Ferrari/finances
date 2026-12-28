@@ -66,22 +66,23 @@ export default function PrivacidadePage() {
       <p>Só com os serviços necessários para o FinLogic funcionar:</p>
       <ul>
         <li>
-          <strong>Vercel</strong> (site) e <strong>Render</strong> (servidor da API): hospedagem.
-          Servidores fora do Brasil.
+          <strong>Vercel</strong>: hospedagem do site e do servidor da API.
         </li>
         <li>
           <strong>Neon</strong>: banco de dados onde suas informações ficam guardadas.
         </li>
         <li>
-          <strong>Google Gemini</strong>: quando a leitura do comprovante precisa de
-          inteligência artificial (fotos e PDFs escaneados), o arquivo e os nomes das suas
-          categorias são enviados ao Google. O FinLogic usa a versão gratuita do Gemini. Nessa
-          versão, <strong>o Google pode usar o conteúdo enviado para melhorar os produtos dele,
-          e pessoas da equipe do Google podem ler esse conteúdo</strong>. Por isso, não envie
-          comprovantes com informações que você não quer compartilhar. PDFs de banco com texto
-          são lidos sem IA, no próprio servidor do FinLogic.
+          <strong>Serviço de notificações do seu navegador</strong> (Google, Apple, Mozilla ou
+          Microsoft): só se você ativar as notificações. Ele entrega os avisos no aparelho, com
+          o conteúdo criptografado.
         </li>
       </ul>
+      <p>
+        <strong>Comprovantes:</strong> prints são lidos no seu próprio aparelho, e só o texto é
+        enviado ao servidor. PDFs são lidos no servidor do FinLogic. O arquivo e o texto são
+        descartados depois da leitura: ficam guardados apenas os dados da transação que você
+        salvar. Nenhum comprovante é enviado para serviços de inteligência artificial.
+      </p>
       <p>
         Alguns desses serviços ficam em outros países, principalmente nos Estados Unidos. Essa
         transferência internacional é feita para executar o serviço que você pediu (art. 33,

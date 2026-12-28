@@ -25,6 +25,9 @@ model Usuario  {
   caixinhas   Caixinha[]
   recorrentes Recorrente[]
   conquistas  Conquista[]
+  assinaturas Assinatura[]
+  notificacoes Notificacao[]
+  inscricoesPush InscricaoPush[]
 
   // Planejamento: % da renda que a pessoa quer guardar (usado no "pode gastar hoje")
   metaEconomia Decimal @default(20)
@@ -208,4 +211,54 @@ model Conquista {
   usuario        Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
   @@unique([usuarioId, codigo])
+}
+
+
+// ── Assinaturas: resposta da pessoa sobre cada cobrança repetida encontrada ──
+
+// A detecção é refeita a cada consulta (src/resumo/assinaturas.ts); aqui fica só
+// a decisão. `chave` é a descrição simplificada ("netflix").
+model Assinatura {
+  id        Int              @id @default(autoincrement())
+  chave     String
+  status    StatusAssinatura
+  usuarioId Int
+  usuario   Usuario          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, chave])
+}
+
+enum StatusAssinatura {
+  CONFIRMADA
+  IGNORADA
+}
+
+
+// ── Notificações ──
+
+// Controle do que já foi lido ou enviado. O texto não é guardado: os avisos são
+// calculados na hora (src/notificacao/avisos.ts) e `chave` identifica cada um.
+model Notificacao {
+  id        Int       @id @default(autoincrement())
+  chave     String
+  lidaEm    DateTime?
+  enviadaEm DateTime?
+  criadaEm  DateTime  @default(now())
+  usuarioId Int
+  usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@unique([usuarioId, chave])
+}
+
+// Aparelho que aceitou receber notificações.
+model InscricaoPush {
+  id        Int      @id @default(autoincrement())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  criadaEm  DateTime @default(now())
+  usuarioId Int
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
 }
