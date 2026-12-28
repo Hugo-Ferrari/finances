@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarCheck, Check } from "lucide-react";
+import { CalendarCheck } from "lucide-react";
 import { formatarMoeda } from "@/app/lib/formatters";
 import { diaPorExtenso, rotuloDia } from "@/app/lib/financas";
 import { ContaAPagar } from "@/app/types/planejamento";
@@ -41,7 +41,7 @@ export default function ContasAPagar({
           {contas.map((c) => (
             <li key={`${c.recorrenteId}-${c.competencia}`} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-foreground">
+                <p className="flex flex-wrap items-center gap-1.5 text-sm font-bold text-foreground">
                   <span className="truncate">{c.descricao}</span>
                   {c.parcela && (
                     <span className="num rounded-full bg-warning-light px-2 py-0.5 text-[11px] font-bold text-warning">
@@ -50,20 +50,19 @@ export default function ContasAPagar({
                   )}
                 </p>
                 <p className={`num text-xs ${c.atrasada ? "font-bold text-expense" : "text-muted"}`}>
-                  {c.atrasada ? "Atrasada · " : ""}
-                  {rotuloDia(c.data, hoje)}
+                  {c.atrasada ? "Venceu " : "Vence "}
+                  {rotuloDia(c.data, hoje).toLowerCase()}
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <span className="num text-sm font-extrabold text-expense">{formatarMoeda(c.valor)}</span>
+                <span className="num text-sm font-bold text-foreground">{formatarMoeda(c.valor)}</span>
                 <button
                   type="button"
                   aria-label={`Marcar ${c.descricao} como paga`}
-                  title="Marcar como paga"
                   onClick={() => setPagando({ ...c })}
-                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted transition hover:border-accent hover:bg-accent-light hover:text-accent"
+                  className="h-9 rounded-[10px] bg-surface-dim px-3 text-xs font-bold text-primary transition hover:bg-accent-light hover:text-accent"
                 >
-                  <Check size={16} />
+                  Pagar
                 </button>
               </div>
             </li>

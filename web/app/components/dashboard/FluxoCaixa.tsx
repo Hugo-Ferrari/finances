@@ -17,6 +17,9 @@ const moedaCurta = (valor: number) =>
     maximumFractionDigits: 1,
   }).format(valor);
 
+// Tons da marca: esmeralda, azul-petróleo e menta (testados para daltonismo).
+const CORES = { entradas: "#0b9b78", saidas: "#0d5c7d", economia: "#52cfa6" };
+
 /** Entradas, saídas e o que sobrou em cada um dos últimos meses. */
 export default function FluxoCaixa({ serie }: { serie: PontoMensal[] }) {
   const economiaTotal = serie.reduce((t, p) => t + p.economia, 0);
@@ -58,7 +61,7 @@ export default function FluxoCaixa({ serie }: { serie: PontoMensal[] }) {
               data: serie.map((p) => p.rotulo),
               categoryGapRatio: 0.35,
               barGapRatio: 0.15,
-              tickLabelStyle: { fontSize: 12, fill: "var(--muted)" },
+              tickLabelStyle: { fontSize: 12, fill: "var(--muted)", fontFamily: "inherit" },
               disableLine: true,
               disableTicks: true,
             },
@@ -67,19 +70,31 @@ export default function FluxoCaixa({ serie }: { serie: PontoMensal[] }) {
             {
               width: 64,
               valueFormatter: (v: number) => moedaCurta(v),
-              tickLabelStyle: { fontSize: 11, fill: "var(--muted-light)" },
+              tickLabelStyle: { fontSize: 11, fill: "var(--muted)", fontFamily: "inherit" },
               disableLine: true,
               disableTicks: true,
             },
           ]}
           series={[
-            { data: serie.map((p) => p.entradas), label: "Entradas", color: "var(--income)", valueFormatter: (v) => formatarMoeda(v ?? 0) },
-            { data: serie.map((p) => p.saidas), label: "Saídas", color: "var(--expense)", valueFormatter: (v) => formatarMoeda(v ?? 0) },
-            { data: serie.map((p) => p.economia), label: "Economia", color: "var(--secondary)", valueFormatter: (v) => formatarMoeda(v ?? 0) },
+            { data: serie.map((p) => p.entradas), label: "Entradas", color: CORES.entradas, valueFormatter: (v) => formatarMoeda(v ?? 0) },
+            { data: serie.map((p) => p.saidas), label: "Saídas", color: CORES.saidas, valueFormatter: (v) => formatarMoeda(v ?? 0) },
+            { data: serie.map((p) => p.economia), label: "Economia", color: CORES.economia, barLabel: (b) => (b.value ? Math.round(b.value).toLocaleString("pt-BR") : null), barLabelPlacement: "outside", valueFormatter: (v) => formatarMoeda(v ?? 0) },
           ]}
+          slotProps={{
+            tooltip: {
+              sx: {
+                "& .MuiChartsTooltip-paper": { border: "1px solid var(--border)", borderRadius: "14px", boxShadow: "var(--shadow-md)", overflow: "hidden" },
+                "& .MuiTypography-root, & .MuiChartsTooltip-cell, & caption": { fontFamily: "var(--font-manrope), sans-serif", fontSize: 13 },
+                "& .MuiChartsTooltip-labelCell": { color: "var(--muted)" },
+                "& .MuiChartsTooltip-valueCell": { color: "var(--foreground)", fontWeight: 700 },
+              },
+            },
+          }}
           sx={{
             "& .MuiChartsGrid-line": { stroke: "var(--border)", strokeDasharray: "4 4" },
-            "& .MuiChartsLegend-label": { fontSize: 12, fill: "var(--muted)" },
+            "& .MuiChartsLegend-label": { fontSize: 12, color: "var(--muted)", fontFamily: "inherit" },
+            "& .MuiChartsAxisHighlight-root": { fill: "var(--accent)", fillOpacity: 0.08 },
+            "& .MuiBarChart-label, & .MuiBarLabel-root": { fontSize: 11, fontWeight: 700, fill: "var(--foreground)", fontFamily: "inherit", "@media (max-width: 1200px)": { display: "none" } },
           }}
         />
       </div>

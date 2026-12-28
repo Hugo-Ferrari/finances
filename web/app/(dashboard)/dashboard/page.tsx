@@ -10,22 +10,22 @@ import ExportarPlanilha from "@/app/components/transacoes/ExportarPlanilha";
 import CardEconomia from "@/app/components/dashboard/CardEconomia";
 import CardOrcamento from "@/app/components/dashboard/CardOrcamento";
 import FluxoCaixa from "@/app/components/dashboard/FluxoCaixa";
-import GastosCategoria from "@/app/components/dashboard/GastosCategoria";
-import TransacoesRecentes from "@/app/components/dashboard/TransacoesRecentes";
 import ContasResumo from "@/app/components/dashboard/ContasResumo";
 import CardGastarHoje from "@/app/components/dashboard/CardGastarHoje";
 import ProximosDias from "@/app/components/dashboard/ProximosDias";
 import ContasAPagar from "@/app/components/dashboard/ContasAPagar";
+import PainelMovimentacoes from "@/app/components/dashboard/PainelMovimentacoes";
+import CardMetaMensal from "@/app/components/metas/CardMetaMensal";
+import CaminhoMedalhas from "@/app/components/metas/CaminhoMedalhas";
 import { obterGastarHoje } from "@/app/services/planejamento.service";
 import { GastarHoje } from "@/app/types/planejamento";
 import AvisosMetas from "@/app/components/metas/AvisosMetas";
-import CardResumoMetas from "@/app/components/metas/CardResumoMetas";
 import { obterMetas } from "@/app/services/metas.service";
 import { ResumoMetas } from "@/app/types/metas";
 
 import { useAuthStore } from "@/app/store/auth.store";
 import { listarPorPeriodo } from "@/app/services/transacao.service";
-import { intervaloUltimosMeses } from "@/app/lib/formatters";
+import { intervaloUltimosMeses, paraDiaISO } from "@/app/lib/formatters";
 import { listarConta } from "@/app/services/conta.service";
 import { listarOrcamento } from "@/app/services/orcamento.service";
 import { listarCaixinhas } from "@/app/services/caixinha.service";
@@ -201,46 +201,20 @@ function Page() {
             ))}
 
           {doMes ? <FluxoCaixa serie={doMes.serie} /> : <SkeletonCard altura={340} />}
-
-          {doMes ? (
-            <TransacoesRecentes transacoes={doMes.recentes} />
-          ) : (
-            <SkeletonCard altura={340} />
-          )}
         </div>
 
         {/* Coluna direita (desktop) */}
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-5">
           {gastarHoje !== null && (
-            <>
-              {/* No celular o "pode gastar hoje" vem primeiro. */}
-              <div className="order-first lg:order-none">
-                {gastarHoje ? (
-                  <CardGastarHoje dados={gastarHoje} />
-                ) : (
-                  <SkeletonCard altura={420} />
-                )}
-              </div>
-
+            // No celular o "pode gastar hoje" vem primeiro.
+            <div className="order-first lg:order-none">
               {gastarHoje ? (
-                <ContasAPagar
-                  contas={gastarHoje.contas}
-                  hoje={gastarHoje.hoje}
-                  ate={
-                    gastarHoje.proximoSalario
-                      ? gastarHoje.fimCiclo
-                      : somarDiasISO(gastarHoje.fimCiclo, -1)
-                  }
-                  onAtualizar={carregar}
-                />
+                <CardGastarHoje dados={gastarHoje} />
               ) : (
-                <SkeletonCard altura={240} />
+                <SkeletonCard altura={420} />
               )}
-            </>
+            </div>
           )}
-
-          {metas !== null &&
-            (metas ? <CardResumoMetas metas={metas} /> : <SkeletonCard altura={220} />)}
 
           {orcamento ? (
             <CardOrcamento
@@ -252,12 +226,6 @@ function Page() {
             <SkeletonCard altura={240} />
           )}
 
-          {orcamento ? (
-            <GastosCategoria gastos={orcamento.gastos} />
-          ) : (
-            <SkeletonCard altura={260} />
-          )}
-
           {contas && caixinhas ? (
             <ContasResumo contas={contas} caixinhas={caixinhas} />
           ) : (
@@ -265,6 +233,44 @@ function Page() {
           )}
         </div>
       </div>
+
+      {/* Movimentações, contas a pagar e meta do mês; as medalhas fecham a página. */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        {doMes && orcamento ? (
+          <PainelMovimentacoes
+            transacoes={doMes.recentes}
+            gastos={orcamento.gastos}
+            serie={doMes.serie}
+            metas={metas ?? null}
+            hoje={paraDiaISO(new Date())}
+          />
+        ) : (
+          <SkeletonCard altura={500} />
+        )}
+        <div className="flex min-w-0 flex-col gap-5">
+          {gastarHoje === undefined && <SkeletonCard altura={240} />}
+          {gastarHoje && (
+            <ContasAPagar
+              contas={gastarHoje.contas}
+              hoje={gastarHoje.hoje}
+              ate={gastarHoje.proximoSalario ? gastarHoje.fimCiclo : somarDiasISO(gastarHoje.fimCiclo, -1)}
+              onAtualizar={carregar}
+            />
+          )}
+          {metas !== null &&
+            (metas && caixinhas ? (
+              <CardMetaMensal
+                metas={metas}
+                caixinhas={caixinhas}
+                saldoApertado={gastarHoje?.estado === "NEGATIVO"}
+                onAtualizar={carregar}
+              />
+            ) : (
+              <SkeletonCard altura={220} />
+            ))}
+        </div>
+      </div>
+      {metas && <CaminhoMedalhas metas={metas} />}
     </div>
   );
 }

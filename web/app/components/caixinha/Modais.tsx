@@ -30,9 +30,25 @@ interface ModalMovimentoProps {
   onSalvo: (c: Caixinha) => void;
 }
 
-export function ModalMovimento({ caixinha, tipo, onFechar, onSalvo }: ModalMovimentoProps) {
+interface ModalMovimentoExtras {
+  caixinha: Pick<Caixinha, "id" | "saldo">;
+  /** Valor já preenchido (ex.: quanto falta para a meta). */
+  valorInicial?: string;
+  /** Com mais de uma, a pessoa escolhe em qual caixinha mexer. */
+  opcoes?: { id: number; nome: string; saldo: number }[];
+}
+
+export function ModalMovimento({
+  caixinha,
+  tipo,
+  onFechar,
+  onSalvo,
+  valorInicial = "",
+  opcoes = [],
+}: Omit<ModalMovimentoProps, "caixinha"> & ModalMovimentoExtras) {
   const textos = TEXTOS[tipo];
-  const [valor, setValor] = useState(tipo === "AJUSTE" ? String(caixinha.saldo).replace(".", ",") : "");
+  const [valor, setValor] = useState(tipo === "AJUSTE" ? String(caixinha.saldo).replace(".", ",") : valorInicial);
+  const [caixinhaId, setCaixinhaId] = useState(caixinha.id);
   const [data, setData] = useState(paraDiaISO(new Date()));
   const [contaId, setContaId] = useState("");
   const [contas, setContas] = useState<Conta[]>([]);
@@ -56,7 +72,7 @@ export function ModalMovimento({ caixinha, tipo, onFechar, onSalvo }: ModalMovim
     setErro("");
     try {
       onSalvo(
-        await registrarMovimento(caixinha.id, {
+        await registrarMovimento(caixinhaId, {
           tipo,
           valor: Math.round(numero * 100) / 100,
           data,
@@ -72,6 +88,18 @@ export function ModalMovimento({ caixinha, tipo, onFechar, onSalvo }: ModalMovim
   return (
     <Modal titulo={textos.titulo} descricao={textos.descricao} onFechar={onFechar} bloqueado={salvando}>
       <form onSubmit={salvar} className="flex flex-col gap-4">
+        {opcoes.length > 1 && (
+          <div>
+            <label htmlFor="caixinha-movimento" className="form-label">Em qual caixinha</label>
+            <select id="caixinha-movimento" className="form-select" value={caixinhaId} onChange={(e) => setCaixinhaId(Number(e.target.value))}>
+              {opcoes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nome} ({formatarMoeda(c.saldo)})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         <CampoDinheiro id="valor-movimento" rotulo={textos.valor} valor={valor} onValor={setValor} autoFocus />
         {tipo === "RETIRADA" && (
           <p className="num -mt-2 text-xs text-muted">Disponível: {formatarMoeda(caixinha.saldo)}</p>
