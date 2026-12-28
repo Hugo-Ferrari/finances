@@ -1,11 +1,12 @@
 "use client";
 
-import { formatarNomeCategoria } from "@/app/lib/financas";
+import { formatarNomeCategoria, lerValor } from "@/app/lib/financas";
 import { listarCategoria } from "@/app/services/categoria.service";
 import { listarConta } from "@/app/services/conta.service";
 import { criarTransacao } from "@/app/services/transacao.service";
 import { mensagemDeErro } from "@/app/lib/erros";
 import Button from "@/app/components/ui/Button";
+import InputMoeda from "@/app/components/ui/InputMoeda";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Calculator, CircleDollarSign } from "lucide-react";
@@ -73,14 +74,15 @@ function NovaTransacao() {
     setErro("");
     setAviso("");
 
-    if (!valor || !contaId || !data) {
+    const valorNumerico = lerValor(valor);
+    if (!(valorNumerico > 0) || !contaId || !data) {
       setErro("Preencha o valor, a conta e a data para continuar.");
       return;
     }
 
     const dados: CreateTransacao = {
       tipoTransacao,
-      valor: Number(valor),
+      valor: valorNumerico,
       descricao: descricao.trim() || undefined,
       data, // YYYY-MM-DD do <input type="date">
       contaId,
@@ -153,17 +155,7 @@ function NovaTransacao() {
               data-tone={tipoTransacao === "ENTRADA" ? "income" : "expense"}
             >
               <span className="text-sm font-bold text-muted">R$</span>
-              <input
-                id="valor"
-                name="valor"
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="0,00"
-                value={valor}
-                onChange={(e) => setValor(e.target.value)}
-                className="form-input-control"
-              />
+              <InputMoeda id="valor" name="valor" valor={valor} onChange={setValor} />
             </div>
           </div>
 
