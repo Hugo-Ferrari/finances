@@ -2,19 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { BellOff, CalendarClock, ChevronRight, FileBarChart, Gauge, LucideIcon } from "lucide-react";
+import { BellOff, ChevronRight } from "lucide-react";
 import EmptyState from "@/app/components/ui/EmptyState";
 import PageHeader from "@/app/components/ui/PageHeader";
 import SkeletonCard from "@/app/components/ui/Skeleton";
+import { ICONES_AVISO } from "@/app/lib/avisos";
 import { listarAvisos, marcarAvisosLidos } from "@/app/services/resumo.service";
 import { useAvisosStore } from "@/app/store/avisos.store";
 import { Aviso } from "@/app/types/resumo";
-
-const ICONES: Record<Aviso["tipo"], { Icone: LucideIcon; cor: string }> = {
-  conta: { Icone: CalendarClock, cor: "bg-expense-light text-expense" },
-  limite: { Icone: Gauge, cor: "bg-warning-light text-warning" },
-  resumo: { Icone: FileBarChart, cor: "bg-accent-light text-accent" },
-};
 
 export default function Page() {
   const [avisos, setAvisos] = useState<Aviso[] | null>(null);
@@ -65,7 +60,7 @@ export default function Page() {
       ) : (
         <ul className="flex flex-col gap-3">
           {avisos.map((a) => {
-            const { Icone, cor } = ICONES[a.tipo];
+            const { Icone, cor } = ICONES_AVISO[a.tipo];
             return (
               <li key={a.chave}>
                 <Link href={a.href} className="card flex items-center gap-4 p-4 sm:p-5">

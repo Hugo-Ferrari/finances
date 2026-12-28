@@ -54,10 +54,10 @@ export default function AvisosMetas({ alertas, limite, vazio }: AvisosMetasProps
   if (!visiveis.length && !vazio) return null;
 
   return (
-    <section className="card p-5 sm:p-6" aria-label="Avisos">
+    <section className="card p-5 sm:p-6" aria-label="Avisos das metas">
       <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-base font-bold text-primary">Avisos</h2>
+          <h2 className="text-base font-bold text-primary">Avisos das metas</h2>
           {visiveis.length > 0 && (
             <span className="num rounded-full bg-surface-dim px-2 py-0.5 text-xs font-bold text-muted">{visiveis.length}</span>
           )}

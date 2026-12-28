@@ -8,8 +8,8 @@ const EXPLICACAO: Record<EstadoPush, string> = {
   inativo: "Receber no aparelho: contas vencendo, limites e resumo do mês",
   bloqueado: "Bloqueadas no navegador. Libere nas permissões do site para ativar",
   instalar: "No iPhone, adicione o FinLogic à Tela de Início e abra por lá para ativar",
-  "sem-suporte": "Este navegador não recebe notificações. Os avisos continuam no menu Avisos",
-  "sem-servidor": "Ainda não disponíveis. Os avisos continuam no menu Avisos",
+  "sem-suporte": "Este navegador não recebe notificações. Os avisos continuam no sino do topo",
+  "sem-servidor": "Ainda não disponíveis. Os avisos continuam no sino do topo",
 };
 
 export default function AtivarNotificacoes() {

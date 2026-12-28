@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { listarAvisos } from "../services/resumo.service";
 
 interface AvisosState {
-  /** Avisos ainda não lidos (bolinha no menu). */
+  /** Avisos ainda não lidos (número no sino do topo). */
   naoLidos: number;
   definir: (n: number) => void;
   atualizar: () => Promise<void>;
@@ -16,7 +16,7 @@ export const useAvisosStore = create<AvisosState>((set) => ({
       const avisos = await listarAvisos();
       set({ naoLidos: avisos.filter((a) => !a.lida).length });
     } catch {
-      // Só a bolinha do menu: sem conexão, fica como está.
+      // Só o número do sino: sem conexão, fica como está.
     }
   },
 }));

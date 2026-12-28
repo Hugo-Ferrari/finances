@@ -2,7 +2,6 @@
 
 import {
   ArrowLeftRight,
-  Bell,
   CalendarClock,
   FileBarChart,
   Landmark,
@@ -50,24 +49,12 @@ const NAV_ITEMS: NavItemDef[] = [
   { id: "resumo",     label: "Resumo do mês", icon: FileBarChart, href: "/resumo", noMenuMais: true },
   { id: "assinaturas", label: "Assinaturas", icon: Repeat,        href: "/assinaturas", noMenuMais: true },
   { id: "comprovante", label: "Ler comprovante", icon: ScanText,  href: "/comprovante", noMenuMais: true },
-  { id: "avisos",     label: "Avisos",       icon: Bell,          href: "/avisos", noMenuMais: true },
 ];
 
 const ITENS_MENU_MAIS: NavItemDef[] = [
   ...NAV_ITEMS.filter((item) => item.noMenuMais),
   { id: "configuracoes", label: "Configurações", icon: Settings, href: "/configuracoes" },
 ];
-
-/** Bolinha de avisos não lidos. */
-function Bolinha({ quantidade }: { quantidade: number }) {
-  if (!quantidade) return null;
-  return (
-    <i
-      className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-expense ring-2 ring-surface"
-      aria-hidden="true"
-    />
-  );
-}
 
 function estaAtivo(item: NavItemDef, pathname: string) {
   return [item.href, ...(item.rotasExtras ?? [])].some(
@@ -79,18 +66,17 @@ interface NavLinkProps {
   item: NavItemDef;
   isActive: boolean;
   expanded: boolean;
-  naoLidos: number;
   className?: string;
 }
 
-function NavLink({ item, isActive, expanded, naoLidos, className }: NavLinkProps) {
+function NavLink({ item, isActive, expanded, className }: NavLinkProps) {
   const Icon = item.icon;
   return (
     <li className={className}>
       <Link
         href={item.href}
         aria-current={isActive ? "page" : undefined}
-        aria-label={naoLidos ? `${item.label}, ${naoLidos} não lidos` : item.label}
+        aria-label={item.label}
         title={item.label}
         className={[
           "flex h-11 items-center rounded-xl text-sm transition-all duration-200",
@@ -102,7 +88,6 @@ function NavLink({ item, isActive, expanded, naoLidos, className }: NavLinkProps
       >
         <span className="nav-icone relative shrink-0">
           <Icon size={20} strokeWidth={isActive ? 2.5 : 2} />
-          <Bolinha quantidade={naoLidos} />
         </span>
         <span
           className={[
@@ -118,7 +103,6 @@ function NavLink({ item, isActive, expanded, naoLidos, className }: NavLinkProps
 }
 
 interface MenuMaisProps {
-  naoLidos: number;
   ativo: boolean;
   saindo: boolean;
   erroAoSair: boolean;
@@ -126,7 +110,7 @@ interface MenuMaisProps {
 }
 
 /** Celular: itens que não cabem na barra inferior. */
-function MenuMais({ naoLidos, ativo, saindo, erroAoSair, onSair }: MenuMaisProps) {
+function MenuMais({ ativo, saindo, erroAoSair, onSair }: MenuMaisProps) {
   const [aberto, setAberto] = useState(false);
   const pathname = usePathname();
   const fechar = () => setAberto(false);
@@ -145,7 +129,7 @@ function MenuMais({ naoLidos, ativo, saindo, erroAoSair, onSair }: MenuMaisProps
     <>
       <button
         type="button"
-        aria-label={naoLidos ? `Mais opções, ${naoLidos} avisos não lidos` : "Mais opções"}
+        aria-label="Mais opções"
         aria-expanded={aberto}
         aria-haspopup="menu"
         onClick={() => setAberto((v) => !v)}
@@ -158,7 +142,6 @@ function MenuMais({ naoLidos, ativo, saindo, erroAoSair, onSair }: MenuMaisProps
       >
         <span className="nav-icone relative">
           <MoreHorizontal size={20} strokeWidth={ativo ? 2.5 : 2} />
-          <Bolinha quantidade={naoLidos} />
         </span>
       </button>
 
@@ -184,9 +167,6 @@ function MenuMais({ naoLidos, ativo, saindo, erroAoSair, onSair }: MenuMaisProps
                     className={`${classeItem} ${atual ? "bg-accent-light text-accent" : "text-foreground hover:bg-surface-hover"}`}
                   >
                     <Icone size={19} /> {item.label}
-                    {item.id === "avisos" && naoLidos > 0 && (
-                      <span className="badge ml-auto bg-expense text-white">{naoLidos}</span>
-                    )}
                   </Link>
                 );
               })}
@@ -223,7 +203,6 @@ function NavBar() {
   const pathname = usePathname();
   const router = useRouter();
   const logout = useAuthStore((state) => state.logout);
-  const naoLidos = useAvisosStore((state) => state.naoLidos);
   const atualizarAvisos = useAvisosStore((state) => state.atualizar);
 
   useEffect(() => {
@@ -291,14 +270,12 @@ function NavBar() {
             key={item.id}
             item={item}
             isActive={estaAtivo(item, pathname)}
-            naoLidos={item.id === "avisos" ? naoLidos : 0}
             expanded={expanded}
             className={item.noMenuMais ? "so-desktop" : undefined}
           />
         ))}
         <li className="sm:hidden">
           <MenuMais
-            naoLidos={naoLidos}
             ativo={ITENS_MENU_MAIS.some((item) => estaAtivo(item, pathname))}
             saindo={logoutLoading}
             erroAoSair={logoutError}
