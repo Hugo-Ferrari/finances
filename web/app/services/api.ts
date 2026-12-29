@@ -37,7 +37,24 @@ function ehErroTemporario(error: AxiosError) {
 
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-api.interceptors.response.use(undefined, async (error: AxiosError) => {
+// Um lançamento pode estourar um limite: o servidor confere e avisa na hora.
+// Vários seguidos (fila offline) viram uma conferência só.
+const MUDA_AVISOS = /^\/(transacao|recorrente|orcamento|parcelamento(?!\/simular))(\/|$)/;
+const ESPERA_PARA_CONFERIR_MS = 800;
+let conferencia: ReturnType<typeof setTimeout> | undefined;
+
+function conferirAvisos(config: InternalAxiosRequestConfig) {
+  if ((config.method ?? "get").toLowerCase() === "get" || !MUDA_AVISOS.test(config.url ?? "")) return;
+  clearTimeout(conferencia);
+  conferencia = setTimeout(() => {
+    api.post("/notificacao/verificar").catch(() => undefined);
+  }, ESPERA_PARA_CONFERIR_MS);
+}
+
+api.interceptors.response.use((resposta) => {
+  conferirAvisos(resposta.config);
+  return resposta;
+}, async (error: AxiosError) => {
   const config = error.config as ConfigComTentativa | undefined;
 
   if (error.response?.status === 401 && config?.url !== "/auth/login") {

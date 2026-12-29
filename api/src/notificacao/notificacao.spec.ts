@@ -132,6 +132,7 @@ describe('envio diário', () => {
       deleteMany: jest.fn(),
     },
     inscricaoPush: {
+      count: jest.fn().mockResolvedValue(1),
       findMany: jest
         .fn()
         .mockResolvedValue([{ id: 1, endpoint: 'e', p256dh: 'p', auth: 'a' }]),
@@ -163,6 +164,10 @@ describe('envio diário', () => {
       ],
     }).compile();
     app = modulo.createNestApplication();
+    app.use((req: { user?: object }, _: unknown, next: () => void) => {
+      req.user = { id: 7 };
+      next();
+    });
     app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
     await app.init();
   });
@@ -198,6 +203,30 @@ describe('envio diário', () => {
     ).toMatchObject({ titulo: 'Aluguel vence hoje' });
     await enviar().expect(200);
     expect(sendNotification).toHaveBeenCalledTimes(1);
+  });
+
+  const postar = (rota: string) =>
+    request(app.getHttpServer()).post(`/notificacao/${rota}`).expect(200);
+
+  it('depois de um lançamento avisa na hora, sem repetir', async () => {
+    expect((await postar('verificar')).body).toEqual({ enviadas: 1 });
+    expect((await postar('verificar')).body).toEqual({ enviadas: 0 });
+    await enviar().expect(200);
+    expect(sendNotification).toHaveBeenCalledTimes(1);
+  });
+
+  it('sem aparelho cadastrado não tenta enviar', async () => {
+    prisma.inscricaoPush.count.mockResolvedValueOnce(0);
+    expect((await postar('verificar')).body).toEqual({ enviadas: 0 });
+    expect(sendNotification).not.toHaveBeenCalled();
+  });
+
+  it('teste chega mesmo sem aviso novo e conta a recusa', async () => {
+    feitos = [{ chave: 'x' }];
+    expect((await postar('teste')).body).toEqual({ aparelhos: 1, enviadas: 1 });
+    expect(feitos).toEqual([{ chave: 'x' }]);
+    sendNotification.mockRejectedValueOnce({ statusCode: 403 });
+    expect((await postar('teste')).body).toEqual({ aparelhos: 1, enviadas: 0 });
   });
 
   it('aparelho que desinstalou é removido; falha passageira tenta de novo depois', async () => {

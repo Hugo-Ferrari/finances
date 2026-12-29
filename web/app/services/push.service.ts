@@ -29,10 +29,26 @@ const inscricaoAtual = async () => {
   return (await registro?.pushManager.getSubscription()) ?? null;
 };
 
+const cadastrar = (inscricao: PushSubscription) => {
+  const { endpoint, keys } = inscricao.toJSON();
+  return api.post("/notificacao/inscricao", { endpoint, keys });
+};
+
+/** Manda uma notificação de teste. False quando nenhum aparelho recebeu. */
+export async function testarPush(): Promise<boolean> {
+  const { data } = await api.post<{ enviadas: number }>("/notificacao/teste");
+  return data.enviadas > 0;
+}
+
 export async function estadoPush(): Promise<EstadoPush> {
   if (!suportado()) return ehIphone() ? "instalar" : "sem-suporte";
   if (Notification.permission === "denied") return "bloqueado";
-  if (await inscricaoAtual()) return "ativo";
+  const atual = await inscricaoAtual();
+  if (atual) {
+    // Garante que o servidor ainda conhece este aparelho.
+    await cadastrar(atual).catch(() => undefined);
+    return "ativo";
+  }
   const { data } = await api.get<{ chave: string | null }>("/notificacao/chave");
   if (!data.chave) return "sem-servidor";
   // Sem service worker (ex.: desenvolvimento) não há como receber.
@@ -57,8 +73,7 @@ export async function ativarPush(): Promise<EstadoPush> {
     applicationServerKey: bytesDaChave(data.chave),
   });
   try {
-    const { endpoint, keys } = inscricao.toJSON();
-    await api.post("/notificacao/inscricao", { endpoint, keys });
+    await cadastrar(inscricao);
   } catch (erro) {
     await inscricao.unsubscribe();
     throw erro;

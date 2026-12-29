@@ -212,10 +212,59 @@ export class NotificacaoService {
     const novos = avisos.filter((a) => !ja.has(a.chave));
     if (!novos.length) return 0;
 
+    const { enviadas } = await this.entregar(
+      usuarioId,
+      montarMensagem(novos),
+      vapidDetails,
+    );
+    if (enviadas)
+      await this.registrar(
+        usuarioId,
+        novos.map((a) => a.chave),
+        'enviadaEm',
+      );
+    return enviadas;
+  }
+
+  /** Logo depois de um lançamento: não espera a rotina do dia seguinte. */
+  async verificar(usuarioId: number) {
+    const vapid = this.vapid();
+    if (!vapid) return { enviadas: 0 };
+    const aparelhos = await this.prisma.inscricaoPush.count({
+      where: { usuarioId },
+    });
+    return {
+      enviadas: aparelhos ? await this.enviarPara(usuarioId, vapid) : 0,
+    };
+  }
+
+  /** Mensagem de teste, para a pessoa ver que o aparelho recebe. */
+  async testar(usuarioId: number) {
+    const vapid = this.vapid();
+    if (!vapid)
+      throw new ServiceUnavailableException(
+        'As notificações ainda não estão configuradas no servidor.',
+      );
+    return this.entregar(
+      usuarioId,
+      {
+        titulo: 'Notificações funcionando',
+        texto: 'É por aqui que o FinLogic vai avisar você.',
+        href: '/avisos',
+      },
+      vapid,
+    );
+  }
+
+  private async entregar(
+    usuarioId: number,
+    conteudo: ReturnType<typeof montarMensagem>,
+    vapidDetails: NonNullable<ReturnType<NotificacaoService['vapid']>>,
+  ) {
     const inscricoes = await this.prisma.inscricaoPush.findMany({
       where: { usuarioId },
     });
-    const mensagem = JSON.stringify(montarMensagem(novos));
+    const mensagem = JSON.stringify(conteudo);
     let enviadas = 0;
     for (const { id, endpoint, p256dh, auth } of inscricoes) {
       try {
@@ -235,12 +284,6 @@ export class NotificacaoService {
         }
       }
     }
-    if (enviadas)
-      await this.registrar(
-        usuarioId,
-        novos.map((a) => a.chave),
-        'enviadaEm',
-      );
-    return enviadas;
+    return { aparelhos: inscricoes.length, enviadas };
   }
 }

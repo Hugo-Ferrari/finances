@@ -58,6 +58,18 @@ export class NotificacaoController {
     return this.service.cancelar(req.user.id, dto.endpoint);
   }
 
+  @Post('verificar')
+  @HttpCode(200)
+  verificar(@Req() req: AuthenticatedRequest) {
+    return this.service.verificar(req.user.id);
+  }
+
+  @Post('teste')
+  @HttpCode(200)
+  testar(@Req() req: AuthenticatedRequest) {
+    return this.service.testar(req.user.id);
+  }
+
   /** Chamada uma vez por dia pela Vercel (crons em vercel.json) com o CRON_SECRET. */
   @Public()
   @Get('enviar')
